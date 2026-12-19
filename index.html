@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Velora Fragrance | Original Perfumes & Decants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --dark: #0a0a0c;
+      --gold: #d4af37;
+      --gold-bar: #dfbe48;
+      --gray-50: #fafafa;
+      --gray-100: #f4f4f6;
+      --gray-200: #e5e5e8;
+      --gray-500: #71717a;
+      --gray-700: #3f3f46;
+      --text: #111111;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 70px;
+      overflow-x: hidden;
+    }
+
+    /* Top Gold Announcement Bar */
+    .top-bar {
+      background: var(--gold-bar);
+      color: #000;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 7px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-track {
+      display: inline-block;
+      animation: marquee 22s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Sticky Black Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      background: var(--dark);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 4px;
+    }
+    .brand-logo {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.1;
+    }
+    .brand-logo span {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 3.5px;
+      color: #fff;
+      margin-top: 2px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 14px; }
+    .cart-badge {
+      position: absolute;
+      top: -4px;
+      right: -6px;
+      background: #fff;
+      color: #000;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+
+    .velora-auth-link,
+    .velora-register-link {
+      border: 1px solid var(--gold);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .velora-auth-link {
+      background: transparent;
+      color: #fff;
+    }
+    .velora-register-link {
+      background: var(--gold);
+      color: #111;
+    }
+    @media (max-width: 390px) {
+      .velora-header-actions { gap: 7px; }
+      .velora-auth-link,
+      .velora-register-link { padding: 7px 6px; font-size: 10px; }
+    }
+
+    /* Page System (SPA Routing - Opens Real Sub-Pages) */
+    .page-view {
+      display: none;
+      animation: pageFade 0.28s ease;
+    }
+    .page-view.active {
+      display: block;
+    }
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      height: 410px;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55);
+      animation: heroZoom 12s ease-in-out infinite alternate;
+    }
+    @keyframes heroZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+    .hero-overlay {
+      position: relative;
+      z-index: 2;
+      padding: 20px;
+    }
+    .hero-kicker {
+      font-size: 11px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #f3e5ab;
+    }
+    .hero-title {
+      font-size: 29px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 18px;
+    }
+    .btn-pill-white {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 13px 30px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+    }
+
+    /* Animated Ads Carousel (Best Popular, New Arrival, Perfume Package) */
+    .ads-wrapper {
+      padding: 20px 16px 6px;
+    }
+    .ads-stage {
+      position: relative;
+      height: 205px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--dark);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .ad-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(35px) scale(0.98);
+      transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      padding: 22px;
+      color: #fff;
+    }
+    .ad-slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0) scale(1);
+      z-index: 2;
+    }
+    .ad-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.45);
+      z-index: -1;
+      transition: transform 4s ease;
+    }
+    .ad-slide.active img {
+      transform: scale(1.06);
+    }
+    .ad-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .ad-slide h3 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .ad-slide p {
+      font-size: 12px;
+      color: #e4e4e7;
+      margin-bottom: 14px;
+      max-width: 250px;
+    }
+    .ad-btn {
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dots-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #d4d4d8;
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .dot.active {
+      width: 18px;
+      background: #000;
+    }
+
+    /* Section Headings */
+    .sec-head {
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      margin: 24px 16px 16px;
+      letter-spacing: -0.3px;
+    }
+
+    /* Shop By Category Cards (Screenshot Style) */
+    .cat-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 16px 8px;
+      scrollbar-width: none;
+    }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-card {
+      position: relative;
+      min-width: 210px;
+      height: 270px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #111;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .cat-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.68);
+    }
+    .cat-card-title {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .cat-card-pill {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      background: #fff;
+      color: #000;
+      text-align: center;
+      padding: 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Product Grid & Cards (100% Screenshot Match) */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding: 0 16px;
+    }
+    .p-card {
+      display: flex;
+      flex-direction: column;
+    }
+    .p-img-box {
+      position: relative;
+      aspect-ratio: 3/4;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--gray-100);
+      cursor: pointer;
+    }
+    .p-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .p-floating-icons {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .circle-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .p-meta {
+      padding: 10px 2px 4px;
+    }
+    .p-name {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+    .p-price {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .bnpl-info {
+      font-size: 10px;
+      color: var(--gray-500);
+      line-height: 1.45;
+    }
+    .koko-txt { color: #2563eb; font-weight: 800; }
+    .mint-pill {
+      background: #0f172a;
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 9px;
+    }
+    .payzy-txt { color: #0284c7; font-weight: 800; }
+
+    /* Our Service */
+    .service-box {
+      background: var(--gray-50);
+      margin-top: 26px;
+      padding: 24px 16px;
+      border-top: 1px solid var(--gray-200);
+    }
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .srv-item {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .srv-item h4 { font-size: 13px; font-weight: 700; margin: 6px 0 3px; }
+    .srv-item p { font-size: 11px; color: var(--gray-500); }
+
+    /* Footer */
+    footer {
+      background: var(--dark);
+      color: #fff;
+      padding: 28px 16px 24px;
+    }
+    .f-logo {
+      font-family: 'Cinzel', serif;
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .f-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .f-grid a {
+      color: #e4e4e7;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .f-copy {
+      border-top: 1px solid #222;
+      padding-top: 14px;
+      font-size: 11px;
+      color: #71717a;
+      text-align: center;
+    }
+
+    /* Collection Page Top Breadcrumb & Controls */
+    .breadcrumb {
+      text-align: center;
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 16px;
+    }
+    .collection-title {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+      margin: 4px 0 6px;
+    }
+    .collection-sub {
+      text-align: center;
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 16px;
+    }
+    .cat-pills-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 16px 14px;
+      scrollbar-width: none;
+    }
+    .cat-pills-row::-webkit-scrollbar { display: none; }
+    .c-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--gray-200);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .c-pill.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px 16px;
+    }
+    .btn-filter {
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .sort-box {
+      padding: 8px 12px;
+      border: 1px solid var(--gray-200);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #fff;
+    }
+
+    /* Slide-out Filter Drawer (Matches Screenshot 189927) */
+    .overlay-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 250;
+      display: none;
+    }
+    .overlay-bg.active { display: block; }
+    .side-sheet {
+      position: fixed;
+      top: 0;
+      left: -320px;
+      width: 300px;
+      height: 100%;
+      background: #fff;
+      z-index: 260;
+      transition: left 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .side-sheet.dark-sheet {
+      background: var(--dark);
+      color: #fff;
+    }
+    .side-sheet.active { left: 0; }
+    .sheet-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .dark-sheet .sheet-head { border-bottom-color: #222; }
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+    }
+    .filter-group {
+      border-bottom: 1px solid var(--gray-200);
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+    .filter-group h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--gray-700);
+      margin-bottom: 10px;
+    }
+    .price-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .price-box {
+      flex: 1;
+      border: 1px solid var(--gray-200);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .sheet-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-apply {
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      padding: 11px 32px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Product Detail Page (100% Screenshot Match) */
+    .detail-gallery {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: var(--gray-100);
+    }
+    .detail-gallery img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .img-count-pill {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .thumbs-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px 16px 0;
+    }
+    .thumbs-4 img {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .thumbs-4 img.active { border-color: #000; }
+    .detail-content { padding: 14px 16px; }
+    .delivery-card {
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .live-viewers {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .eye-badge {
+      background: #000;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .variants-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+    .v-btn {
+      padding: 11px 4px;
+      border: 1px solid var(--gray-200);
+      background: #fff;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .v-btn.active {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+    .stock-track {
+      height: 4px;
+      background: #e4e4e7;
+      border-radius: 4px;
+      margin: 8px 0 18px;
+      overflow: hidden;
+    }
+    .stock-fill {
+      width: 30%;
+      height: 100%;
+      background: var(--gold-bar);
+    }
+    .qty-cart-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .qty-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--gray-200);
+      border-radius: 999px;
+      padding: 0 14px;
+      width: 115px;
+      height: 46px;
+      font-weight: 700;
+    }
+    .qty-box button {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .btn-black-pill {
+      flex: 1;
+      height: 46px;
+      background: #000;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-gold-pill {
+      width: 100%;
+      height: 46px;
+      background: #e2c76b;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* Bottom Navigation Bar (Home, Shop, Cart, Profile) */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: #fff;
+      border-top: 1px solid var(--gray-200);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 120;
+    }
+    .b-tab {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gray-500);
+      cursor: pointer;
+      position: relative;
+    }
+    .b-tab.active { color: #000; font-weight: 800; }
+    .b-tab svg { width: 20px; height: 20px; }
+    .nav-pill-count {
+      position: absolute;
+      top: 6px;
+      right: 26%;
+      background: var(--gold-bar);
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Menu Drawer Links */
+    .menu-list { list-style: none; }
+    .menu-list li { border-bottom: 1px solid #222; }
+    .menu-list button {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: #fff;
+      padding: 16px 0;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* VELORA_ORIGINAL_BANNER_AND_GOLD_CATEGORY_V1 */
+    .hero.velora-original-hero {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1536 / 319;
+      min-height: 0;
+      background: #080808;
+      overflow: hidden;
+      display: block;
+    }
+
+    .hero.velora-original-hero .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: none;
+      animation: none;
+    }
+
+    .velora-category-bar {
+      background: #090909;
+      padding: 17px 12px 19px;
+      border-top: 1px solid #b99535;
+      border-bottom: 1px solid #b99535;
+    }
+
+    .velora-category-heading {
+      color: #d4af37;
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 13px;
+    }
+
+    .velora-category-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .velora-category-list button {
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 4px;
+      border: 1px solid #b99535;
+      border-radius: 3px;
+      background: #111;
+      color: #e2c15a;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .35px;
+      cursor: pointer;
+    }
+
+    .velora-category-list button:active {
+      background: #d4af37;
+      color: #080808;
+    }
+
+    @media screen and (max-width: 380px) {
+      .velora-category-list {
+        gap: 5px;
+      }
+      .velora-category-list button {
+        font-size: 9px;
+        letter-spacing: 0;
+        padding-left: 2px;
+        padding-right: 2px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Top Gold Announcement Bar -->
+  <div class="top-bar">
+    <div class="marquee-track">
+      100% ORIGINAL PERFUMES & DECANTS &nbsp;•&nbsp; INDULGE IN PURE LUXURY &nbsp;•&nbsp; CASH ON DELIVERY & BANK TRANSFER AVAILABLE &nbsp;•&nbsp;
+      100% ORIGINAL PERFUMES & DECANTS &nbsp;•&nbsp; INDULGE IN PURE LUXURY &nbsp;•&nbsp; CASH ON DELIVERY & BANK TRANSFER AVAILABLE &nbsp;•&nbsp;
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <button class="icon-btn" onclick="openMenuDrawer()" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <div class="brand-logo" onclick="navigateTo('home')">
+      VELORA
+      <span>FRAGRANCE</span>
+    </div>
+
+
+    <div class="header-actions velora-header-actions">
+      <button class="icon-btn" onclick="openSearchPrompt()" aria-label="Search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </button>
+      <!-- VELORA_HEADER_LOGOUT_V1 -->
+      <div id="customerHeaderAuthGuest" style="display:flex;gap:8px;align-items:center;">
+        <button class="velora-auth-link" onclick="openCustomerAuth('login')">Login</button>
+        <button class="velora-register-link" onclick="openCustomerAuth('register')">Register</button>
+      </div>
+      <button id="customerHeaderLogout" class="velora-register-link" style="display:none;" onclick="customerLogout()">Logout</button>
+      <button class="icon-btn" onclick="navigateTo('cart')" aria-label="Cart">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="9" cy="21" r="1"/>
+          <circle cx="20" cy="21" r="1"/>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+        </svg>
+        <span class="cart-badge" id="topCartBadge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== PAGE 1: HOME PAGE ==================== -->
+  <main id="page-home" class="page-view active">
+    <!-- Hero Section -->
+    <section class="hero velora-original-hero">
+      <img class="hero-bg" src="images/velora-hero-banner.jpg" alt="Velora Fragrance - The Art of Fragrance">
+    </section>
+
+    <!-- VELORA_GOLD_CATEGORY_BAR_V1 -->
+    <section class="velora-category-bar">
+      <div class="velora-category-heading">SHOP BY CATEGORY</div>
+      <div class="velora-category-list">
+        <button onclick="openCollection('Mens', 'Men Collection')">MEN</button>
+        <button onclick="openCollection('Women', 'Women Collection')">WOMEN</button>
+        <button onclick="openCollection('Unisex', 'Unisex Collection')">UNISEX</button>
+        <button onclick="openCollection('Perfume Package', 'Perfume Pack')">PERFUME PACK</button>
+      </div>
+    </section>
+
+    <!-- Animated Ads Slider: Best Popular, New Arrival, Perfume Package -->
+    <section class="ads-wrapper">
+      <div class="ads-stage">
+        <div class="ad-slide active">
+          <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80" alt="Best Popular">
+          <div>
+            <span class="ad-badge">Best Popular</span>
+            <h3>Most Loved Scents</h3>
+            <p>Top-rated authentic perfumes & 5ml/10ml/15ml decants in Sri Lanka.</p>
+            <button class="ad-btn" onclick="openCollection('Best Popular', 'Best Popular')">Shop Now</button>
+          </div>
+        </div>
+
+        <div class="ad-slide">
+          <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=900&q=80" alt="New Arrival">
+          <div>
+            <span class="ad-badge">New Arrival</span>
+            <h3>Fresh 2026 Arrivals</h3>
+            <p>Newly unboxed Arabian & Designer bottles ready to decant.</p>
+            <button class="ad-btn" onclick="openCollection('New Arrival', 'New Arrivals')">Shop Now</button>
+          </div>
+        </div>
+
+        <div class="ad-slide">
+          <img src="https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=900&q=80" alt="Perfume Package">
+          <div>
+            <span class="ad-badge">Perfume Package</span>
+            <h3>Luxury Decant Bundles</h3>
+            <p>3-in-1 & 5-in-1 curated discovery sets at special bundle prices.</p>
+            <button class="ad-btn" onclick="openCollection('Perfume Package', 'Perfume Packages')">Shop Now</button>
+          </div>
+        </div>
+      </div>
+      <div class="dots-row">
+        <span class="dot active" onclick="goSlide(0)"></span>
+        <span class="dot" onclick="goSlide(1)"></span>
+        <span class="dot" onclick="goSlide(2)"></span>
+      </div>
+    </section>
+
+    <!-- Shop By Category -->
+    <h2 class="sec-head">Shop By Category</h2>
+    <div class="cat-scroll">
+      <div class="cat-card" onclick="openCollection('Mens', 'Mens Collection')">
+        <img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=600&q=80" alt="Mens">
+        <div class="cat-card-title">MENS</div>
+        <div class="cat-card-pill">Mens</div>
+      </div>
+      <div class="cat-card" onclick="openCollection('Women', 'Womens Collection')">
+        <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=600&q=80" alt="Women">
+        <div class="cat-card-title">WOMEN</div>
+        <div class="cat-card-pill">Women</div>
+      </div>
+      <div class="cat-card" onclick="openCollection('Unisex', 'Unisex Collection')">
+        <img src="https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=600&q=80" alt="Unisex">
+        <div class="cat-card-title">UNISEX</div>
+        <div class="cat-card-pill">Unisex</div>
+      </div>
+      <div class="cat-card" onclick="openCollection('Perfume Package', 'Perfume Packages')">
+        <img src="https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=600&q=80" alt="Perfume Package">
+        <div class="cat-card-title">PACKAGES</div>
+        <div class="cat-card-pill">Perfume Package</div>
+      </div>
+    </div>
+
+    <!-- Best Selling Preview -->
+    <h2 class="sec-head">Best Selling</h2>
+    <div class="product-grid" id="homeBestGrid"></div>
+
+    <!-- Our Service -->
+    <section class="service-box" id="homeServices">
+      <h2 class="sec-head" style="margin-top:0;">Our Service</h2>
+      <div class="service-grid">
+        <div class="srv-item">
+          <div style="font-size:22px;">🛡️</div>
+          <h4>100% Original</h4>
+          <p>Authentic sealed bottles & pure hand-decanted vials.</p>
+        </div>
+        <div class="srv-item">
+          <div style="font-size:22px;">🚚</div>
+          <h4>Fast Delivery</h4>
+          <p>3–5 business days islandwide courier delivery.</p>
+        </div>
+        <div class="srv-item">
+          <div style="font-size:22px;">🧪</div>
+          <h4>5ml / 10ml / 15ml</h4>
+          <p>Premium glass atomizers with clear labels.</p>
+        </div>
+        <div class="srv-item">
+          <div style="font-size:22px;">💬</div>
+          <h4>WhatsApp Support</h4>
+          <p>Direct scent advice & instant order confirmation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="f-logo">VELORA FRAGRANCE</div>
+      <p style="font-size:12px; color:#a1a1aa; line-height:1.5;">
+        Authentic designer & Arabian perfumes and decants delivered across Sri Lanka.
+      </p>
+      <div class="f-grid">
+        <a href="#homeServices">✨ Service</a>
+        <a href="https://wa.me/94703451773" target="_blank">📞 Contact</a>
+        <a href="https://facebook.com" target="_blank">📘 FB Page</a>
+        <a href="https://wa.me/c/94703451773" target="_blank">🛍️ WP Catalog</a>
+        <a href="javascript:void(0)" onclick="navigateTo('home')">ℹ️ About</a>
+        <a href="#homeServices">🚚 Delivery</a>
+      </div>
+      <div class="f-copy">© 2026 Velora Fragrance. All Rights Reserved.</div>
+    </footer>
+  </main>
+
+  <!-- ==================== PAGE 2: SHOP / COLLECTION PAGE ==================== -->
+  <section id="page-shop" class="page-view">
+    <div class="breadcrumb">Home &nbsp;•&nbsp; <span id="crumbCat">Products</span></div>
+    <h1 class="collection-title" id="colTitle">Products</h1>
+    <p class="collection-sub" id="colSubtitle">Exclusive original collection from Velora Fragrance.</p>
+
+    <!-- Category Switcher Pills -->
+    <div class="cat-pills-row">
+      <button class="c-pill active" data-cat="All" onclick="openCollection('All', 'All Products')">All</button>
+      <button class="c-pill" data-cat="Mens" onclick="openCollection('Mens', 'For Him (Mens)')">Mens</button>
+      <button class="c-pill" data-cat="Women" onclick="openCollection('Women', 'For Her (Women)')">Women</button>
+      <button class="c-pill" data-cat="Unisex" onclick="openCollection('Unisex', 'Unisex Collection')">Unisex</button>
+      <button class="c-pill" data-cat="Perfume Package" onclick="openCollection('Perfume Package', 'Perfume Packages')">Perfume Package</button>
+    </div>
+
+    <!-- Filter & Sort Toolbar -->
+    <div class="toolbar">
+      <button class="btn-filter" onclick="openFilterDrawer()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filter
+      </button>
+      <select class="sort-box" id="sortSelect" onchange="renderShopGrid()">
+        <option value="default">Sort by: Featured</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div class="product-grid" id="shopProductGrid"></div>
+  </section>
+
+  <!-- ==================== PAGE 3: PRODUCT DETAIL PAGE (4 PHOTOS) ==================== -->
+  <section id="page-product" class="page-view">
+    <div style="padding:10px 16px; border-bottom:1px solid var(--gray-200); display:flex; align-items:center; gap:8px;">
+      <button onclick="navigateTo('shop')" style="background:none; border:none; font-weight:700; font-size:13px; cursor:pointer;">← Back to Shop</button>
+    </div>
+
+    <div class="detail-gallery">
+      <img id="pdMainImg" src="" alt="Product">
+      <div class="img-count-pill" id="pdCounter">1/4</div>
+    </div>
+
+    <!-- 4 Item Photos -->
+    <div class="thumbs-4" id="pdThumbs"></div>
+
+    <div class="detail-content">
+      <div style="font-size:13px; color:var(--gray-500); font-weight:600;" id="pdBrand">Brand</div>
+      <h1 style="font-size:21px; font-weight:800; margin:4px 0 8px;" id="pdName">PRODUCT NAME</h1>
+      <div style="font-size:21px; font-weight:800; margin-bottom:6px;" id="pdPrice">Rs 0.00</div>
+
+      <div class="bnpl-info" id="pdBnpl"></div>
+
+      <div class="delivery-card">
+        <span style="font-size:22px;">🚚</span>
+        <span>Orders delivered within 3–5 business days.</span>
+      </div>
+
+      <div class="live-viewers">
+        <span class="eye-badge">👁️</span>
+        <span><strong id="viewerCount">18</strong> peoples are viewing this right now</span>
+      </div>
+
+      <div style="font-size:13px; font-weight:700;">Size: <span id="pdSizeText">100ml</span></div>
+      <div class="variants-row" id="pdVariants"></div>
+
+      <div style="font-size:13px;">Hurry up! Only <strong>8 item(s)</strong> left in stock</div>
+      <div class="stock-track"><div class="stock-fill"></div></div>
+
+      <div class="qty-cart-row">
+        <div class="qty-box">
+          <button onclick="changeQty(-1)">−</button>
+          <span id="pdQty">1</span>
+          <button onclick="changeQty(1)">+</button>
+        </div>
+        <button class="btn-black-pill" onclick="addDetailToCart()">Add To Cart</button>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--gray-700);">
+        <input type="checkbox" id="termsChk" checked> I agree with <strong>Terms & Conditions</strong>
+      </label>
+
+      <button class="btn-gold-pill" onclick="buyNowWhatsApp()">Buy It Now</button>
+
+      <p style="font-size:13px; color:var(--gray-700); line-height:1.6; margin-top:18px;" id="pdDesc"></p>
+
+      <!-- People Also Bought -->
+      <h2 class="sec-head" style="margin-top:28px;">People Also Bought</h2>
+      <div class="product-grid" id="relatedGrid" style="padding:0;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: CART PAGE ==================== -->
+  <section id="page-cart" class="page-view" style="padding:18px 16px;">
+    <h1 style="font-size:22px; font-weight:800; margin-bottom:16px;">Your Shopping Cart</h1>
+    <div id="cartList"></div>
+    <div id="cartSummary" style="margin-top:20px; border-top:1px solid var(--gray-200); padding-top:16px;"></div>
+  </section>
+
+  <!-- ==================== PAGE 5: PROFILE PAGE ==================== -->
+  <section id="page-profile" class="page-view" style="padding:20px 16px;">
+    <h1 style="font-size:22px;font-weight:800;margin-bottom:6px;">My Account</h1>
+    <p style="font-size:13px;color:var(--gray-500);margin-bottom:18px;">Velora Fragrance Customer Portal</p>
+
+    <div id="customerSignedOut" style="border:1px solid var(--gray-200);border-radius:14px;padding:18px;margin-bottom:14px;">
+      <h3 style="font-size:16px;margin-bottom:8px;">Welcome to VELORA</h3>
+      <p style="font-size:13px;color:var(--gray-500);margin-bottom:14px;">Sign in or create an account to manage your customer profile.</p>
+      <button class="btn-black-pill" style="width:100%;margin-bottom:9px;" onclick="openCustomerAuth('login')">Login</button>
+      <button class="velora-register-link" style="width:100%;padding:12px;" onclick="openCustomerAuth('register')">Create Account</button>
+    </div>
+
+    <div id="customerSignedIn" style="display:none;border:1px solid var(--gray-200);border-radius:14px;padding:16px;margin-bottom:14px;">
+      <div style="font-size:11px;color:#a88732;font-weight:800;letter-spacing:1.5px;">CUSTOMER ACCOUNT</div>
+      <h3 id="customerProfileName" style="font-size:18px;margin:9px 0 5px;">Customer</h3>
+      <p id="customerProfileEmail" style="font-size:13px;color:var(--gray-500);"></p>
+      <button onclick="customerLogout()" style="margin-top:16px;border:1px solid #ddd;background:white;border-radius:8px;padding:10px 16px;font-weight:700;">Logout</button>
+    </div>
+
+    <div style="border:1px solid var(--gray-200);border-radius:14px;padding:16px;">
+      <div style="font-weight:700;margin-bottom:4px;">Order Support & Tracking</div>
+      <p style="font-size:12px;color:var(--gray-500);margin-bottom:12px;">Track your parcel or message us directly on WhatsApp.</p>
+      <a href="https://wa.me/94703451773" target="_blank" rel="noopener" style="display:inline-block;background:#000;color:#fff;padding:10px 18px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;">Chat on WhatsApp</a>
+    </div>
+  </section>
+
+  <!-- VELORA_CUSTOMER_AUTH_V1 -->
+  <section id="page-customer-auth" class="page-view" style="padding:24px 16px;min-height:70vh;">
+    <div style="max-width:420px;margin:20px auto;border:1px solid #e5e5e8;border-radius:18px;padding:22px;background:#fff;">
+      <div style="text-align:center;font-size:12px;letter-spacing:3px;color:#a88732;font-weight:800;">VELORA FRAGRANCE</div>
+      <h1 id="customerAuthTitle" style="text-align:center;font-size:23px;margin:12px 0 5px;">Customer Login</h1>
+      <p id="customerAuthSubtitle" style="text-align:center;font-size:12px;color:#71717a;margin-bottom:22px;">Welcome back.</p>
+
+      <form onsubmit="submitCustomerAuth(event)">
+        <div id="customerNameField" style="display:none;margin-bottom:14px;">
+          <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Full Name</label>
+          <input id="customerName" type="text" autocomplete="name" maxlength="80" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:14px;">
+        </div>
+
+        <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Email Address</label>
+        <input id="customerEmail" type="email" autocomplete="email" required style="width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin-bottom:14px;font-size:14px;">
+
+        <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Password</label>
+        <input id="customerPassword" type="password" minlength="6" autocomplete="current-password" required style="width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin-bottom:14px;font-size:14px;">
+
+        <div id="customerConfirmField" style="display:none;margin-bottom:14px;">
+          <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px;">Confirm Password</label>
+          <input id="customerConfirmPassword" type="password" minlength="6" autocomplete="new-password" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:14px;">
+        </div>
+
+        <p id="customerAuthMessage" role="alert" style="font-size:12px;color:#b42318;margin-bottom:12px;"></p>
+        <button id="customerAuthButton" type="submit" class="btn-black-pill" style="width:100%;">Login</button>
+      </form>
+
+      <button id="customerAuthSwitch" onclick="toggleCustomerAuthMode()" style="width:100%;margin-top:15px;background:none;border:0;padding:10px;font-size:12px;font-weight:700;">New to VELORA? Create an account</button>
+      <button onclick="navigateTo('profile')" style="width:100%;background:none;border:0;padding:8px;font-weight:700;">← Back to Account</button>
+    </div>
+  </section>
+
+  <!-- VELORA_ADMIN_LOGIN_V1 -->
+  <section id="page-admin-login" class="page-view" style="padding:24px 16px; min-height:70vh;">
+    <div style="max-width:420px; margin:30px auto; border:1px solid #d4af37; border-radius:18px; padding:22px; background:#fff;">
+      <div style="text-align:center; font-size:12px; letter-spacing:3px; color:#a88732; font-weight:800;">VELORA FRAGRANCE</div>
+      <h1 style="text-align:center; font-size:23px; margin:12px 0 5px;">Admin Login</h1>
+      <p style="text-align:center; font-size:12px; color:#71717a; margin-bottom:22px;">Authorized administrators only</p>
+
+      <form onsubmit="adminLogin(event)">
+        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Email Address</label>
+        <input id="adminEmail" type="email" autocomplete="username" required
+          style="width:100%; padding:13px; border:1px solid #ddd; border-radius:9px; margin-bottom:16px; font-size:14px;">
+
+        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Password</label>
+        <input id="adminPassword" type="password" autocomplete="current-password" required
+          style="width:100%; padding:13px; border:1px solid #ddd; border-radius:9px; margin-bottom:16px; font-size:14px;">
+
+        <p id="adminLoginMessage" role="alert" style="font-size:12px; color:#b42318; margin-bottom:12px;"></p>
+
+        <button id="adminLoginButton" type="submit" class="btn-black-pill" style="width:100%;">Secure Login</button>
+      </form>
+
+      <button onclick="navigateTo('profile')" style="width:100%; margin-top:16px; background:none; border:0; padding:10px; font-weight:700;">← Back to Account</button>
+    </div>
+  </section>
+
+  
+  <!-- VELORA_PRODUCTS_ADMIN_V1 -->
+  <section id="page-admin" class="page-view" style="padding:20px 16px; min-height:70vh;">
+    <div style="max-width:1000px; margin:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:11px;color:#a88732;letter-spacing:2px;font-weight:800;">VELORA FRAGRANCE</div>
+          <h1 style="font-size:25px;margin-top:5px;">Admin Dashboard</h1>
+          <p id="adminSignedInEmail" style="font-size:12px;color:#71717a;margin-top:5px;"></p>
+        </div>
+        <button onclick="adminLogout()" style="background:#111;color:white;border:0;border-radius:30px;padding:11px 18px;font-weight:700;">Logout</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0;">
+        <div style="background:#f8f5ec;padding:15px;border-radius:12px;">
+          <small>Total Products</small><h2 id="adminProductCount">0</h2>
+        </div>
+        <div style="background:#f8f5ec;padding:15px;border-radius:12px;">
+          <small>Active Products</small><h2 id="adminActiveCount">0</h2>
+        </div>
+        <div style="background:#f8f5ec;padding:15px;border-radius:12px;">
+          <small>Inactive Products</small><h2 id="adminInactiveCount">0</h2>
+        </div>
+      </div>
+
+      <div style="border:1px solid #e5e0d2;border-radius:14px;padding:16px;margin-bottom:18px;">
+        <h2 style="font-size:19px;margin-bottom:14px;">Product Management</h2>
+        <p id="adminProductMessage" style="font-size:13px;margin-bottom:12px;color:#80651e;"></p>
+
+        <form id="adminProductForm" onsubmit="saveAdminProduct(event)">
+          <input type="hidden" id="adminEditProductId">
+
+          <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px;">Brand</label>
+          <input id="adminProductBrand" required placeholder="Brand name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;">
+
+          <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px;">Product name</label>
+          <input id="adminProductName" required placeholder="Product name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;">
+
+          <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px;">Category</label>
+          <select id="adminProductCategory" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;">
+            <option>Mens</option><option>Women</option><option>Unisex</option><option>Perfume Package</option>
+          </select>
+
+          <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px;">Tags (comma separated)</label>
+          <input id="adminProductTags" placeholder="Best Popular, New Arrival" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;">
+
+          <!-- VELORA_ADMIN_SIZE_PRICE_BUILDER_V1 -->
+          <label style="display:block;font-size:13px;font-weight:700;margin:12px 0 8px;">Select Sizes & Set Prices (LKR)</label>
+          <div id="adminPriceRows" style="display:grid;gap:9px;"></div>
+          <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;">
+            <input id="adminCustomSize" placeholder="Custom size e.g. 3x5ml" style="flex:1;min-width:130px;padding:11px;border:1px solid #ddd;border-radius:8px;">
+            <button type="button" onclick="addCustomAdminSize()" style="background:#eee;border:0;border-radius:8px;padding:11px 15px;font-weight:700;">+ Add Size</button>
+          </div>
+          <small style="display:block;color:#71717a;margin-top:7px;">Tick the sizes you sell and enter each price. Only selected sizes will be saved.</small>
+<label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px;">Product photos (one image URL per line, maximum 4)</label>
+          <!-- VELORA_R2_GALLERY_UPLOAD_V1 -->
+          <input id="adminProductPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple onchange="previewVeloraPhotoFiles()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;">
+          <small style="display:block;color:#71717a;margin-top:6px;">Select up to 4 photos. JPG, PNG or WEBP. Maximum 5MB each.</small>
+          <p id="adminPhotoUploadPreview" style="font-size:12px;color:#80651e;margin:8px 0;"></p>
+
+          <textarea id="adminProductPhotos" rows="4" placeholder="https://example.com/photo1.jpg" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;"></textarea>
+
+          <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 5px;">Description</label>
+          <textarea id="adminProductDesc" rows="3" placeholder="Product description" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;"></textarea>
+
+          <label style="display:flex;align-items:center;gap:8px;margin:14px 0;font-size:13px;">
+            <input type="checkbox" id="adminProductActive" checked> Active — show this product in the shop
+          </label>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="adminProductSaveButton" type="submit" style="background:#111;color:white;border:0;border-radius:25px;padding:12px 20px;font-weight:700;">Save Product</button>
+            <button type="button" onclick="resetAdminProductForm()" style="background:#eee;border:0;border-radius:25px;padding:12px 20px;">Clear Form</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="border:1px solid #e5e0d2;border-radius:14px;padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 style="font-size:19px;">Product List</h2>
+          <button onclick="loadAdminProducts()" style="background:#f4efe2;border:0;border-radius:20px;padding:9px 14px;">Refresh</button>
+        </div>
+        <div id="adminProductList" style="margin-top:14px;">
+          <p style="color:#71717a;font-size:13px;">Loading products...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ==================== SLIDE-OUT MENU DRAWER ==================== -->
+  <div class="overlay-bg" id="menuOverlay" onclick="closeDrawers()"></div>
+  <aside class="side-sheet dark-sheet" id="menuDrawer">
+    <div class="sheet-head">
+      <span onclick="revealVeloraAdminLogin()" style="cursor:default;">Menu</span>
+      <button class="icon-btn" onclick="closeDrawers()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <ul class="menu-list">
+        <li><button onclick="openCollection('Mens', 'For Him (Mens)'); closeDrawers();">Mens</button></li>
+        <li><button onclick="openCollection('Women', 'For Her (Women)'); closeDrawers();">Women</button></li>
+        <li><button onclick="openCollection('Unisex', 'Unisex'); closeDrawers();">Unisex</button></li>
+        <li><button onclick="openCollection('Perfume Package', 'Perfume Packages'); closeDrawers();">Perfume Package</button></li>
+        <li><button onclick="navigateTo('home'); closeDrawers();">Our Service</button></li>
+        <li><button onclick="navigateTo('profile'); closeDrawers();">Profile & Contact</button></li>
+        <!-- VELORA_PRIVATE_ADMIN_MENU_V2 -->
+        <li id="veloraAdminLoginMenuItem" style="display:none;">
+          <button onclick="navigateTo('admin-login'); closeDrawers();">Admin Login</button>
+        </li>
+        <li id="veloraAdminMenuItem" style="display:none;"><button onclick="window.location.href='admin.html';">Admin Panel</button></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- ==================== SLIDE-OUT FILTER DRAWER (SCREENSHOT 189927) ==================== -->
+  <aside class="side-sheet" id="filterDrawer">
+    <div class="sheet-head">
+      <span>Filter</span>
+      <button class="icon-btn" style="color:#000;" onclick="closeDrawers()">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="filter-group">
+        <h4>Availability</h4>
+        <label class="chk-row"><input type="checkbox" checked> In stock (12)</label>
+        <label class="chk-row"><input type="checkbox"> Out of stock (1)</label>
+      </div>
+      <div class="filter-group">
+        <h4>Price</h4>
+        <div class="price-inputs">
+          <div class="price-box">Rs 0.00</div>
+          <span>–</span>
+          <div class="price-box" id="maxPriceLabel">Rs 25,000.00</div>
+        </div>
+        <input type="range" min="1000" max="25000" value="25000" style="width:100%; accent-color:#000;" oninput="updateMaxPrice(this.value)">
+      </div>
+      <div class="filter-group">
+        <h4>Category</h4>
+        <label class="chk-row"><input type="checkbox" value="Mens" class="cat-chk"> Mens</label>
+        <label class="chk-row"><input type="checkbox" value="Women" class="cat-chk"> Women</label>
+        <label class="chk-row"><input type="checkbox" value="Unisex" class="cat-chk"> Unisex</label>
+        <label class="chk-row"><input type="checkbox" value="Perfume Package" class="cat-chk"> Perfume Package</label>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button onclick="resetFilters()" style="background:none; border:none; font-weight:700; text-decoration:underline; cursor:pointer;">Clear all</button>
+      <button class="btn-apply" onclick="applyFilters()">Apply</button>
+    </div>
+  </aside>
+
+  <!-- ==================== BOTTOM NAVIGATION (HOME, SHOP, CART, PROFILE) ==================== -->
+  <nav class="bottom-bar">
+    <button class="b-tab active" id="tab-home" onclick="navigateTo('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="b-tab" id="tab-shop" onclick="openCollection('All', 'Products')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <span>Shop</span>
+    </button>
+    <button class="b-tab" id="tab-cart" onclick="navigateTo('cart')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="nav-pill-count" id="bottomCartBadge">0</span>
+      <span>Cart</span>
+    </button>
+    <button class="b-tab" id="tab-profile" onclick="navigateTo('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- VELORA_FIREBASE_COMPAT_V1 -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // VELORA_FIREBASE_INITIALIZATION_V1
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcHoqg-umEl9iLRud_EnugnsY8z3c0XBo",
+      authDomain: "velora-fragnace.firebaseapp.com",
+      projectId: "velora-fragnace",
+      storageBucket: "velora-fragnace.firebasestorage.app",
+      messagingSenderId: "884318544354",
+      appId: "1:884318544354:web:c545cec96a30e6404359bb",
+      measurementId: "G-C6DXCTZRXS"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    window.veloraAuth = firebase.auth();
+    window.veloraDb = firebase.firestore();
+
+    console.log("VELORA Firebase initialized.");
+
+    // Product Catalog (Each item has 4 photos + 100ml/5ml/10ml/15ml sizes)
+    const PRODUCTS = [
+      {
+        id: 1,
+        brand: "Rasasi",
+        name: "RASASI HAWAS THUNDER",
+        category: "Mens",
+        tags: ["Best Popular", "New Arrival"],
+        variants: { "100ml": 16900, "5ml": 1450, "10ml": 2650, "15ml": 3800 },
+        photos: [
+          "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=700&q=80"
+        ],
+        desc: "Fresh aquatic spicy masculine fragrance with high longevity. 100% original bottle and fresh glass decants."
+      },
+      {
+        id: 2,
+        brand: "Rayhaan",
+        name: "RAYHAAN LION",
+        category: "Mens",
+        tags: ["Best Popular"],
+        variants: { "100ml": 9500, "5ml": 950, "10ml": 1750, "15ml": 2500 },
+        photos: [
+          "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=700&q=80"
+        ],
+        desc: "Rich sweet-spicy beast mode fragrance for men. Hand-decanted straight from original sealed bottle."
+      },
+      {
+        id: 3,
+        brand: "Lattafa",
+        name: "LATTAFA KHAMRAH",
+        category: "Unisex",
+        tags: ["Best Popular"],
+        variants: { "100ml": 15500, "5ml": 1350, "10ml": 2450, "15ml": 3500 },
+        photos: [
+          "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=700&q=80"
+        ],
+        desc: "Warm cinnamon, vanilla, dates & praline luxury unisex fragrance."
+      },
+      {
+        id: 4,
+        brand: "Afnan",
+        name: "9AM POUR FEMME",
+        category: "Women",
+        tags: ["New Arrival"],
+        variants: { "100ml": 15800, "5ml": 1350, "10ml": 2500, "15ml": 3600 },
+        photos: [
+          "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=700&q=80"
+        ],
+        desc: "Vibrant raspberry, mandarin & floral musk perfume crafted for women."
+      },
+      {
+        id: 5,
+        brand: "Velora Bundle",
+        name: "SIGNATURE 3-DECANT PACK",
+        category: "Perfume Package",
+        tags: ["Perfume Package", "Best Popular"],
+        variants: { "3x5ml": 3400, "3x10ml": 6100, "3x15ml": 8800, "Gift Set": 9400 },
+        photos: [
+          "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+          "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?auto=format&fit=crop&w=700&q=80"
+        ],
+        desc: "Curated 3-piece luxury decant discovery pack in glass spray atomizers."
+      }
+    ];
+
+    let activeCategory = "All";
+    let maxPriceLimit = 25000;
+    let activeProduct = null;
+    let activeSize = "100ml";
+    let activeQty = 1;
+    let cart = [];
+
+    // 1. Animated Ads Slider
+    let currentSlide = 0;
+    const adSlides = document.querySelectorAll(".ad-slide");
+    const adDots = document.querySelectorAll(".dot");
+
+    function goSlide(idx) {
+      currentSlide = idx;
+      adSlides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      adDots.forEach((d, i) => d.classList.toggle("active", i === idx));
+    }
+    setInterval(() => {
+      goSlide((currentSlide + 1) % adSlides.length);
+    }, 3600);
+
+    // 2. SPA Page Navigation (Opens Real Sub-Pages Instead of Scrolling)
+    // VELORA_ADMIN_ROUTE_GUARD_V1
+    function navigateTo(pageId) {
+      if (pageId === "admin" || pageId === "admin-login") {
+        const user = window.veloraAuth.currentUser;
+
+        if (pageId === "admin" && (!user || user.uid !== VELORA_ADMIN_UID)) {
+          pageId = "admin-login";
+        }
+      }
+
+      const targetPage = document.getElementById(`page-${pageId}`);
+
+      if (!targetPage) {
+        console.error("Page not found:", pageId);
+        return;
+      }
+
+      document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
+      targetPage.classList.add("active");
+
+      document.querySelectorAll(".b-tab").forEach(t => t.classList.remove("active"));
+      const tab = document.getElementById(`tab-${pageId}`);
+      if (tab) tab.classList.add("active");
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (pageId === "cart") renderCartPage();
+    }
+
+    function openCollection(cat, title) {
+      activeCategory = cat;
+      document.getElementById("crumbCat").innerText = title;
+      document.getElementById("colTitle").innerText = title;
+
+      document.querySelectorAll(".c-pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.cat === cat);
+      });
+
+      renderShopGrid();
+      navigateTo("shop");
+    }
+
+    // 3. Product Card HTML Generator
+    function createCardHTML(p) {
+      const firstSize = Object.keys(p.variants)[0];
+      const price = p.variants[firstSize];
+      const koko = (price / 3).toFixed(2);
+      const payzy = (price / 4).toFixed(2);
+      return `
+        <div class="p-card">
+          <div class="p-img-box" onclick="openProductDetail(${p.id})">
+            <img src="${p.photos[0]}" alt="${p.name}">
+            <div class="p-floating-icons">
+              <button class="circle-icon" onclick="event.stopPropagation(); alert('Added to Wishlist!')">♡</button>
+              <button class="circle-icon" onclick="event.stopPropagation(); openProductDetail(${p.id})">🛍️</button>
+            </div>
+          </div>
+          <div class="p-meta">
+            <div class="p-name" onclick="openProductDetail(${p.id})">${p.name}</div>
+            <div class="p-price">Rs ${price.toLocaleString()}.00</div>
+            <div class="bnpl-info">
+              or pay in 3 x Rs ${koko} with <span class="koko-txt">KOKO</span><br>
+              3 x Rs ${koko} or 8% Cashback with <span class="mint-pill">mintpay</span><br>
+              or up to 4 x Rs ${payzy} with <span class="payzy-txt">PayZy</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShopGrid() {
+      let list = PRODUCTS.filter(p => {
+        const basePrice = Object.values(p.variants)[0];
+        if (basePrice > maxPriceLimit) return false;
+        if (activeCategory === "All") return true;
+        return p.category === activeCategory || (p.tags && p.tags.includes(activeCategory));
+      });
+
+      const sortVal = document.getElementById("sortSelect").value;
+      if (sortVal === "low") list.sort((a, b) => Object.values(a.variants)[0] - Object.values(b.variants)[0]);
+      if (sortVal === "high") list.sort((a, b) => Object.values(b.variants)[0] - Object.values(a.variants)[0]);
+
+      document.getElementById("shopProductGrid").innerHTML = list.map(createCardHTML).join("");
+    }
+
+    // 4. Product Detail Page (4 Photos & Size Variants)
+    function openProductDetail(id) {
+      activeProduct = PRODUCTS.find(p => p.id === id);
+      const sizes = Object.keys(activeProduct.variants);
+      activeSize = sizes[0];
+      activeQty = 1;
+
+      document.getElementById("pdBrand").innerText = activeProduct.brand;
+      document.getElementById("pdName").innerText = activeProduct.name;
+      document.getElementById("pdDesc").innerText = activeProduct.desc;
+      document.getElementById("pdQty").innerText = activeQty;
+      document.getElementById("viewerCount").innerText = Math.floor(Math.random() * 20) + 10;
+
+      selectDetailPhoto(0);
+      document.getElementById("pdThumbs").innerHTML = activeProduct.photos.map((src, i) => `
+        <img src="${src}" class="${i === 0 ? 'active' : ''}" onclick="selectDetailPhoto(${i})">
+      `).join("");
+
+      renderVariants();
+      updateDetailPricing();
+
+      // Related Products
+      const related = PRODUCTS.filter(p => p.id !== id).slice(0, 2);
+      document.getElementById("relatedGrid").innerHTML = related.map(createCardHTML).join("");
+
+      navigateTo("product");
+    }
+
+    function selectDetailPhoto(idx) {
+      document.getElementById("pdMainImg").src = activeProduct.photos[idx];
+      document.getElementById("pdCounter").innerText = `${idx + 1}/${activeProduct.photos.length}`;
+      document.querySelectorAll("#pdThumbs img").forEach((img, i) => {
+        img.classList.toggle("active", i === idx);
+      });
+    }
+
+    function renderVariants() {
+      const sizes = Object.keys(activeProduct.variants);
+      document.getElementById("pdVariants").innerHTML = sizes.map(sz => `
+        <button class="v-btn ${sz === activeSize ? 'active' : ''}" onclick="chooseVariant('${sz}')">${sz}</button>
+      `).join("");
+    }
+
+    function chooseVariant(sz) {
+      activeSize = sz;
+      renderVariants();
+      updateDetailPricing();
+    }
+
+    function updateDetailPricing() {
+      const price = activeProduct.variants[activeSize];
+      const koko = (price / 3).toFixed(2);
+      const payzy = (price / 4).toFixed(2);
+      document.getElementById("pdSizeText").innerText = activeSize;
+      document.getElementById("pdPrice").innerText = `Rs ${price.toLocaleString()}.00`;
+      document.getElementById("pdBnpl").innerHTML = `
+        or pay in 3 x Rs ${koko} with <span class="koko-txt">KOKO</span><br>
+        3 x Rs ${koko} or 8% Cashback with <span class="mint-pill">mintpay</span><br>
+        or up to 4 x Rs ${payzy} with <span class="payzy-txt">PayZy</span>
+      `;
+    }
+
+    function changeQty(delta) {
+      activeQty = Math.max(1, activeQty + delta);
+      document.getElementById("pdQty").innerText = activeQty;
+    }
+
+    // 5. Cart & WhatsApp Order
+    function addDetailToCart() {
+      const price = activeProduct.variants[activeSize];
+      cart.push({
+        name: activeProduct.name,
+        size: activeSize,
+        qty: activeQty,
+        price: price,
+        photo: activeProduct.photos[0]
+      });
+      syncCartBadges();
+      navigateTo("cart");
+    }
+
+    function syncCartBadges() {
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("topCartBadge").innerText = totalItems;
+      document.getElementById("bottomCartBadge").innerText = totalItems;
+    }
+
+    function renderCartPage() {
+      const listEl = document.getElementById("cartList");
+      const sumEl = document.getElementById("cartSummary");
+      if (cart.length === 0) {
+        listEl.innerHTML = `<p style="color:#71717a; text-align:center; padding:40px 0;">Your cart is empty.</p>`;
+        sumEl.innerHTML = `<button class="btn-black-pill" style="width:100%;" onclick="openCollection('All', 'Products')">Continue Shopping</button>`;
+        return;
+      }
+      let grandTotal = 0;
+      listEl.innerHTML = cart.map((item, i) => {
+        const sub = item.price * item.qty;
+        grandTotal += sub;
+        return `
+          <div style="display:flex; gap:12px; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid #e5e5e8;">
+            <img src="${item.photo}" style="width:65px; height:80px; object-fit:cover; border-radius:8px;">
+            <div style="flex:1;">
+              <div style="font-weight:800; font-size:13px;">${item.name}</div>
+              <div style="font-size:12px; color:#71717a;">Size: ${item.size} × ${item.qty}</div>
+              <div style="font-weight:800; font-size:13px; margin-top:4px;">Rs ${sub.toLocaleString()}.00</div>
+            </div>
+            <button onclick="removeCart(${i})" style="background:none; border:none; color:#dc2626; font-weight:700; cursor:pointer;">✕</button>
+          </div>
+        `;
+      }).join("");
+
+      sumEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; margin-bottom:14px;">
+          <span>Total</span>
+          <span>Rs ${grandTotal.toLocaleString()}.00</span>
+        </div>
+        
+        <!-- VELORA_WHATSAPP_PAYMENT_METHODS_V1 -->
+        <div style="margin:18px 0 14px;">
+          <div style="font-size:13px;font-weight:800;margin-bottom:10px;">Choose Payment Method</div>
+
+          <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;cursor:pointer;">
+            <input type="radio" name="veloraPaymentMethod" value="KOKO" ${window.veloraPaymentMethod === "KOKO" || !window.veloraPaymentMethod ? "checked" : ""} onchange="window.veloraPaymentMethod=this.value">
+            <span style="font-size:18px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#ec4899 0%,#6366f1 55%,#2563eb 100%);-webkit-background-clip:text;background-clip:text;color:transparent;">KOKO</span>
+            <span style="font-size:12px;color:#52525b;">Pay in 3 instalments*</span>
+          </label>
+
+          <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;cursor:pointer;">
+            <input type="radio" name="veloraPaymentMethod" value="Mintpay" ${window.veloraPaymentMethod === "Mintpay" ? "checked" : ""} onchange="window.veloraPaymentMethod=this.value">
+            <span style="font-size:17px;font-weight:900;color:#142b53;">mint<span style="color:#36a9e8;">pay</span></span>
+            <span style="font-size:12px;color:#52525b;">Pay in 3 instalments*</span>
+          </label>
+
+          <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;">
+            <input type="radio" name="veloraPaymentMethod" value="Direct Bank Transfer" ${window.veloraPaymentMethod === "Direct Bank Transfer" ? "checked" : ""} onchange="window.veloraPaymentMethod=this.value">
+            <span style="font-size:13px;font-weight:800;color:#27272a;">Direct Bank Transfer</span>
+          </label>
+
+          <p style="font-size:10px;color:#71717a;line-height:1.5;margin:9px 2px 0;">*KOKO and Mintpay payments are subject to merchant availability and approval. Payment instructions will be confirmed through WhatsApp. Bank details will be shared directly.</p>
+        </div>
+        <button class="btn-black-pill" style="width:100%;" onclick="checkoutWhatsApp()">Continue Order via WhatsApp</button>
+      `;
+    }
+
+    function removeCart(idx) {
+      cart.splice(idx, 1);
+      syncCartBadges();
+      renderCartPage();
+    }
+
+    function buyNowWhatsApp() {
+      const price = activeProduct.variants[activeSize] * activeQty;
+      const msg = `Hi Velora Fragrance! I want to order:\n• ${activeProduct.name} (${activeSize}) × ${activeQty}\nTotal: Rs ${price.toLocaleString()}.00`;
+      window.open(`https://wa.me/94703451773?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function checkoutWhatsApp() {
+      if (!cart.length) return alert("Your cart is empty.");
+      const lines = cart.map(i => `• ${i.name} (${i.size}) × ${i.qty} = Rs ${(i.price * i.qty).toLocaleString()}`).join("\n");
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const payment = window.veloraPaymentMethod || "KOKO";
+      const msg = `Hi Velora Fragrance! New Order:\n${lines}\n\nGrand Total: Rs ${total.toLocaleString()}.00\nPayment Method: ${payment}\n\nPlease confirm the payment instructions. Thank you!`;
+      window.open(`https://wa.me/94703451773?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+    // 6. Drawers & Filters
+    function openMenuDrawer() {
+      document.getElementById("menuOverlay").classList.add("active");
+      document.getElementById("menuDrawer").classList.add("active");
+    }
+    function openFilterDrawer() {
+      document.getElementById("menuOverlay").classList.add("active");
+      document.getElementById("filterDrawer").classList.add("active");
+    }
+    function closeDrawers() {
+      document.getElementById("menuOverlay").classList.remove("active");
+      document.getElementById("menuDrawer").classList.remove("active");
+      document.getElementById("filterDrawer").classList.remove("active");
+    }
+    function updateMaxPrice(val) {
+      maxPriceLimit = Number(val);
+      document.getElementById("maxPriceLabel").innerText = `Rs ${maxPriceLimit.toLocaleString()}.00`;
+    }
+    function applyFilters() {
+      const checked = Array.from(document.querySelectorAll(".cat-chk:checked")).map(c => c.value);
+      if (checked.length > 0) activeCategory = checked[0];
+      renderShopGrid();
+      closeDrawers();
+    }
+    function resetFilters() {
+      maxPriceLimit = 25000;
+      activeCategory = "All";
+      document.querySelectorAll(".cat-chk").forEach(c => c.checked = false);
+      document.getElementById("maxPriceLabel").innerText = "Rs 25,000.00";
+      renderShopGrid();
+      closeDrawers();
+    }
+    function openSearchPrompt() {
+      const q = prompt("Search Velora Fragrance:");
+      if (!q) return;
+      openCollection("All", `Search: "${q}"`);
+      const filtered = PRODUCTS.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
+      document.getElementById("shopProductGrid").innerHTML = filtered.map(createCardHTML).join("");
+    }
+
+    // Initialize Home Best Selling Grid
+    document.getElementById("homeBestGrid").innerHTML = PRODUCTS.slice(0, 4).map(createCardHTML).join("");
+    loadPublicProducts();
+
+    
+    // VELORA_PRODUCTS_CLOUD_FUNCTIONS_V1
+
+    function renderVeloraProductGrids() {
+      const active = PRODUCTS.filter(p => p.active !== false);
+      const home = document.getElementById("homeBestGrid");
+      if (home) home.innerHTML = active.slice(0, 4).map(createCardHTML).join("");
+      if (document.getElementById("shopProductGrid")) renderShopGrid();
+    }
+
+    async function loadPublicProducts() {
+      try {
+        const snap = await window.veloraDb.collection("products")
+          .where("active", "==", true).get();
+
+        if (!snap.empty) {
+          const cloudProducts = snap.docs.map(doc => ({
+            ...doc.data(),
+            id: Number(doc.data().id) || doc.id
+          }));
+
+          PRODUCTS.splice(0, PRODUCTS.length, ...cloudProducts);
+          renderVeloraProductGrids();
+        }
+      } catch (error) {
+        console.error("Public product loading failed:", error);
+      }
+    }
+
+    function updateAdminProductStats() {
+      const total = PRODUCTS.length;
+      const active = PRODUCTS.filter(p => p.active !== false).length;
+      document.getElementById("adminProductCount").innerText = total;
+      document.getElementById("adminActiveCount").innerText = active;
+      document.getElementById("adminInactiveCount").innerText = total - active;
+    }
+
+    function renderAdminProductList() {
+      const list = document.getElementById("adminProductList");
+      if (!list) return;
+
+      updateAdminProductStats();
+
+      if (!PRODUCTS.length) {
+        list.innerHTML = '<p style="color:#71717a;">No products found.</p>';
+        return;
+      }
+
+      list.innerHTML = PRODUCTS.map(p => {
+        const status = p.active === false ? "Inactive" : "Active";
+        const safeId = Number(p.id);
+        return `
+          <div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #eee;flex-wrap:wrap;">
+            <img src="${p.photos && p.photos[0] ? p.photos[0] : ""}" style="width:55px;height:65px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">
+            <div style="flex:1;min-width:130px;">
+              <b style="font-size:13px;">${p.name}</b>
+              <div style="font-size:11px;color:#777;">${p.brand} · ${p.category}</div>
+              <div style="font-size:11px;color:${p.active === false ? '#b42318' : '#287a43'};">${status}</div>
+            </div>
+            <button onclick="editAdminProduct(${safeId})" style="border:0;background:#eee;padding:9px 12px;border-radius:18px;">Edit</button>
+            <button onclick="toggleAdminProduct(${safeId})" style="border:0;background:#f5efdf;padding:9px 12px;border-radius:18px;">${p.active === false ? "Activate" : "Deactivate"}</button>
+            <button onclick="deleteAdminProduct(${safeId})" style="border:0;background:#faeaea;color:#a11;padding:9px 12px;border-radius:18px;">Delete</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function migrateVeloraProducts() {
+      const db = window.veloraDb;
+      const batch = db.batch();
+      let writes = 0;
+
+      for (const product of PRODUCTS) {
+        const ref = db.collection("products").doc("p-" + product.id);
+        const existing = await ref.get();
+
+        if (!existing.exists) {
+          batch.set(ref, {
+            ...product,
+            active: true,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          writes++;
+        }
+      }
+
+      if (writes) await batch.commit();
+      console.log("VELORA product migration checked. New records:", writes);
+    }
+
+    async function loadAdminProducts() {
+      const message = document.getElementById("adminProductMessage");
+      const list = document.getElementById("adminProductList");
+
+      if (message) message.innerText = "Loading products from Firestore...";
+      if (list) list.innerHTML = '<p>Loading products...</p>';
+
+      try {
+        const user = window.veloraAuth.currentUser;
+        if (!user || user.uid !== VELORA_ADMIN_UID) {
+          throw new Error("Administrator authentication required.");
+        }
+
+        await migrateVeloraProducts();
+
+        const snap = await window.veloraDb.collection("products").get();
+        const cloudProducts = snap.docs.map(doc => ({
+          ...doc.data(),
+          id: Number(doc.data().id) || doc.id
+        }));
+
+        PRODUCTS.splice(0, PRODUCTS.length, ...cloudProducts);
+        renderAdminProductList();
+        renderVeloraProductGrids();
+
+        if (message) message.innerText = "Products successfully loaded from Firestore.";
+      } catch (error) {
+        console.error("Admin product loading error:", error);
+        if (message) message.innerText = "Error: " + error.message;
+        if (list) list.innerHTML = '<p style="color:#b42318;">Could not load products. Check Firestore Rules and internet connection.</p>';
+      }
+    }
+
+    // VELORA_ADMIN_SIZE_PRICE_BUILDER_V1
+    const VELORA_STANDARD_SIZES = ["2ml","3ml","5ml","10ml","15ml","20ml","30ml","50ml","100ml"];
+
+    function addAdminPriceRow(size, priceAmount, checked) {
+      const container = document.getElementById("adminPriceRows");
+      if (!container) return;
+      const existing = Array.from(container.querySelectorAll(".admin-price-row")).some(row => row.dataset.size.toLowerCase() === String(size).toLowerCase());
+      if (existing) return;
+
+      const row = document.createElement("div");
+      row.className = "admin-price-row";
+      row.dataset.size = String(size);
+      row.style.cssText = "display:flex;align-items:center;gap:10px;border:1px solid #e5e0d2;border-radius:9px;padding:10px;";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = Boolean(checked);
+      checkbox.style.cssText = "width:19px;height:19px;flex-shrink:0;";
+
+      const label = document.createElement("span");
+      label.textContent = String(size);
+      label.style.cssText = "font-size:14px;font-weight:700;min-width:55px;";
+
+      const price = document.createElement("input");
+      price.type = "number";
+      price.min = "1";
+      price.step = "1";
+      price.placeholder = "Price (Rs.)";
+      price.value = priceValue(priceAmount);
+      price.style.cssText = "width:100%;min-width:0;padding:10px;border:1px solid #ddd;border-radius:7px;";
+      price.disabled = !checkbox.checked;
+
+      checkbox.addEventListener("change", () => { price.disabled = !checkbox.checked; });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.title = "Remove size";
+      remove.style.cssText = "border:0;background:#f4f4f4;border-radius:7px;width:32px;height:32px;font-size:20px;flex-shrink:0;";
+      remove.addEventListener("click", () => row.remove());
+
+      row.append(checkbox, label, price, remove);
+      container.appendChild(row);
+    }
+
+    function priceValue(value) {
+      return value === undefined || value === null ? "" : String(value);
+    }
+
+    function renderAdminPriceRows(variants) {
+      const container = document.getElementById("adminPriceRows");
+      if (!container) return;
+      container.innerHTML = "";
+      variants = variants && typeof variants === "object" ? variants : {};
+      const keys = Object.keys(variants);
+      VELORA_STANDARD_SIZES.forEach(size => {
+        const found = Object.prototype.hasOwnProperty.call(variants, size);
+        addAdminPriceRow(size, found ? variants[size] : "", found);
+      });
+      keys.filter(size => !VELORA_STANDARD_SIZES.includes(size)).forEach(size => {
+        addAdminPriceRow(size, variants[size], true);
+      });
+    }
+
+    function addCustomAdminSize() {
+      const input = document.getElementById("adminCustomSize");
+      const size = input.value.trim();
+      if (!size) return alert("Enter a size first. Example: 25ml");
+      if (size.length > 30) return alert("Size name is too long.");
+      const exists = Array.from(document.querySelectorAll("#adminPriceRows .admin-price-row")).some(row => row.dataset.size.toLowerCase() === size.toLowerCase());
+      if (exists) return alert("This size already exists.");
+      addAdminPriceRow(size, "", true);
+      input.value = "";
+    }
+
+    function getAdminProductVariants() {
+      const variants = {};
+      const rows = document.querySelectorAll("#adminPriceRows .admin-price-row");
+      rows.forEach(row => {
+        const checkbox = row.querySelector('input[type="checkbox"]');
+        const priceInput = row.querySelector('input[type="number"]');
+        if (!checkbox.checked) return;
+        const amount = Number(priceInput.value);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          throw new Error("Enter a valid price for " + row.dataset.size + ".");
+        }
+        variants[row.dataset.size] = amount;
+      });
+      if (!Object.keys(variants).length) throw new Error("Select at least one size and enter its price.");
+      return variants;
+    }
+
+    renderAdminPriceRows({});
+    function resetAdminProductForm() {
+      document.getElementById("adminProductForm").reset();
+      renderAdminPriceRows({});
+      const photoInput = document.getElementById("adminProductPhotoFiles");
+      if (photoInput) photoInput.value = "";
+      const photoPreview = document.getElementById("adminPhotoUploadPreview");
+      if (photoPreview) photoPreview.innerText = "";
+
+      document.getElementById("adminEditProductId").value = "";
+      document.getElementById("adminProductActive").checked = true;
+      document.getElementById("adminProductSaveButton").innerText = "Save Product";
+    }
+
+    function editAdminProduct(id) {
+      const p = PRODUCTS.find(item => Number(item.id) === Number(id));
+      if (!p) return alert("Product not found.");
+
+      document.getElementById("adminEditProductId").value = p.id;
+      document.getElementById("adminProductBrand").value = p.brand || "";
+      document.getElementById("adminProductName").value = p.name || "";
+      document.getElementById("adminProductCategory").value = p.category || "Unisex";
+      document.getElementById("adminProductTags").value = (p.tags || []).join(", ");
+      renderAdminPriceRows(p.variants || {});
+      document.getElementById("adminProductPhotos").value = (p.photos || []).join("\n");
+      document.getElementById("adminProductDesc").value = p.desc || "";
+      document.getElementById("adminProductActive").checked = p.active !== false;
+      document.getElementById("adminProductSaveButton").innerText = "Update Product";
+      document.getElementById("adminProductForm").scrollIntoView({ behavior: "smooth" });
+    }
+
+
+    // VELORA_R2_GALLERY_UPLOAD_V1
+    function previewVeloraPhotoFiles() {
+      const input = document.getElementById("adminProductPhotoFiles");
+      const preview = document.getElementById("adminPhotoUploadPreview");
+      const files = Array.from(input.files || []);
+
+      if (files.length > 4) {
+        preview.innerText = "Maximum 4 photos allowed.";
+        input.value = "";
+        return;
+      }
+
+      if (files.some(f => !["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 5 * 1024 * 1024)) {
+        preview.innerText = "Use JPG, PNG or WEBP images up to 5MB each.";
+        input.value = "";
+        return;
+      }
+
+      preview.innerText = files.length
+        ? files.length + " photo(s) selected: " + files.map(f => f.name).join(", ")
+        : "";
+    }
+
+    async function uploadVeloraPhotos(files, user) {
+      const uploaded = [];
+      const token = await user.getIdToken();
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const message = document.getElementById("adminProductMessage");
+        message.innerText = "Uploading photo " + (i + 1) + " of " + files.length + "...";
+
+        const response = await fetch(
+          "https://velora-image-auth.amilaruwanbandara96.workers.dev/upload",
+          {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + token },
+            body: formData
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.url) {
+          throw new Error(result.error || "Photo upload failed. HTTP " + response.status);
+        }
+
+        uploaded.push(result.url);
+      }
+
+      return uploaded;
+    }
+
+    // VELORA_R2_SAFE_DELETE_V1
+    async function cleanupVeloraR2Photo(url) {
+      const prefix = 'https://pub-4445d139cb074097a117284fba3335f7.r2.dev/products/';
+      if (typeof url !== 'string' || !url.startsWith(prefix)) return;
+      try {
+        const refs = await window.veloraDb.collection('products').where('photos', 'array-contains', url).limit(1).get();
+        if (!refs.empty) return;
+        const user = window.veloraAuth.currentUser;
+        if (!user || user.uid !== VELORA_ADMIN_UID) throw new Error('Admin login required');
+        const token = await user.getIdToken();
+        const response = await fetch('https://velora-image-auth.amilaruwanbandara96.workers.dev/delete', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: url })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.error || 'R2 delete failed');
+        console.log('R2 image deleted:', url);
+      } catch (error) {
+        console.warn('R2 cleanup failed:', url, error);
+      }
+    }
+    async function cleanupVeloraR2Photos(urls) {
+      for (const url of [...new Set(urls || [])]) await cleanupVeloraR2Photo(url);
+    }
+    async function saveAdminProduct(event) {
+      event.preventDefault();
+
+      const button = document.getElementById("adminProductSaveButton");
+      const message = document.getElementById("adminProductMessage");
+      button.disabled = true;
+      button.innerText = "Saving...";
+
+      try {
+        const user = window.veloraAuth.currentUser;
+        if (!user || user.uid !== VELORA_ADMIN_UID) throw new Error("Admin login required.");
+
+        const editId = document.getElementById("adminEditProductId").value;
+        const oldProduct = editId
+          ? PRODUCTS.find(p => String(p.id) === String(editId))
+          : null;
+        const oldPhotos = oldProduct ? [...(oldProduct.photos || [])] : [];
+
+        const variants = getAdminProductVariants();
+        let photos = document.getElementById("adminProductPhotos").value
+          .split("\n").map(s => s.trim()).filter(Boolean);
+
+        const selectedFiles = Array.from(
+          document.getElementById("adminProductPhotoFiles").files || []
+        );
+
+        if (selectedFiles.length > 4 ||
+            selectedFiles.some(f =>
+              !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
+              f.size > 5 * 1024 * 1024
+            )) {
+          throw new Error("Select up to 4 JPG, PNG or WEBP photos, maximum 5MB each.");
+        }
+
+        if (photos.some(url => !/^https:\/\//i.test(url))) {
+          throw new Error("Photo URLs must use HTTPS.");
+        }
+
+        if (photos.length + selectedFiles.length > 4) {
+          throw new Error("Maximum 4 photos total. Remove old URLs or select fewer photos.");
+        }
+
+        if (selectedFiles.length) {
+          const newUrls = await uploadVeloraPhotos(selectedFiles, user);
+          photos = photos.concat(newUrls);
+        }
+
+        if (!photos.length || photos.length > 4) {
+          throw new Error("Add or upload 1–4 product photos.");
+        }
+
+        const id = oldProduct ? oldProduct.id : Date.now();
+        const product = {
+          id,
+          brand: document.getElementById("adminProductBrand").value.trim(),
+          name: document.getElementById("adminProductName").value.trim(),
+          category: document.getElementById("adminProductCategory").value,
+          tags: document.getElementById("adminProductTags").value.split(",").map(s => s.trim()).filter(Boolean),
+          variants,
+          photos,
+          desc: document.getElementById("adminProductDesc").value.trim(),
+          active: document.getElementById("adminProductActive").checked,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        if (!product.brand || !product.name) throw new Error("Brand and product name are required.");
+
+        const docId = oldProduct && oldProduct.firestoreId
+          ? oldProduct.firestoreId
+          : "p-" + id;
+
+        await window.veloraDb.collection("products").doc(docId).set({
+          ...product,
+          createdAt: oldProduct && oldProduct.createdAt
+            ? oldProduct.createdAt
+            : firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        await cleanupVeloraR2Photos(oldPhotos.filter(url => !photos.includes(url)));
+
+        if (oldProduct) {
+          const index = PRODUCTS.indexOf(oldProduct);
+          PRODUCTS[index] = { ...product, firestoreId: docId };
+        } else {
+          PRODUCTS.push({ ...product, firestoreId: docId });
+        }
+
+        renderAdminProductList();
+        renderVeloraProductGrids();
+        resetAdminProductForm();
+        message.innerText = "Product saved successfully.";
+      } catch (error) {
+        console.error("Product save error:", error);
+        message.innerText = "Save failed: " + error.message;
+      } finally {
+        button.disabled = false;
+        button.innerText = document.getElementById("adminEditProductId").value ? "Update Product" : "Save Product";
+      }
+    }
+
+    async function toggleAdminProduct(id) {
+      const p = PRODUCTS.find(item => Number(item.id) === Number(id));
+      if (!p) return;
+
+      try {
+        const nextActive = p.active === false;
+        const docId = p.firestoreId || "p-" + p.id;
+        await window.veloraDb.collection("products").doc(docId).update({
+          active: nextActive,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        p.active = nextActive;
+        renderAdminProductList();
+        renderVeloraProductGrids();
+      } catch (error) {
+        alert("Could not update product: " + error.message);
+      }
+    }
+
+    async function deleteAdminProduct(id) {
+      const p = PRODUCTS.find(item => Number(item.id) === Number(id));
+      if (!p || !confirm("Permanently delete " + p.name + "?")) return;
+
+      try {
+        const docId = p.firestoreId || "p-" + p.id;
+        await window.veloraDb.collection("products").doc(docId).delete();
+        await cleanupVeloraR2Photos(p.photos || []);
+        const index = PRODUCTS.indexOf(p);
+        if (index !== -1) PRODUCTS.splice(index, 1);
+        renderAdminProductList();
+        renderVeloraProductGrids();
+      } catch (error) {
+        alert("Could not delete product: " + error.message);
+      }
+    }
+
+
+    // VELORA_ADMIN_AUTH_FUNCTIONS_V1
+    // VELORA_CUSTOMER_AUTH_FUNCTIONS_V1
+    let customerAuthMode = "login";
+
+    function openCustomerAuth(mode) {
+      setCustomerAuthMode(mode);
+      navigateTo("customer-auth");
+    }
+
+    function setCustomerAuthMode(mode) {
+      customerAuthMode = mode === "register" ? "register" : "login";
+
+      const registering = customerAuthMode === "register";
+      document.getElementById("customerAuthTitle").innerText =
+        registering ? "Create Account" : "Customer Login";
+      document.getElementById("customerAuthSubtitle").innerText =
+        registering ? "Join the VELORA customer community." : "Welcome back.";
+      document.getElementById("customerNameField").style.display =
+        registering ? "block" : "none";
+      document.getElementById("customerConfirmField").style.display =
+        registering ? "block" : "none";
+      document.getElementById("customerName").required = registering;
+      document.getElementById("customerConfirmPassword").required = registering;
+      document.getElementById("customerPassword").autocomplete =
+        registering ? "new-password" : "current-password";
+      document.getElementById("customerAuthButton").innerText =
+        registering ? "Create Account" : "Login";
+      document.getElementById("customerAuthSwitch").innerText =
+        registering ? "Already have an account? Login" : "New to VELORA? Create an account";
+      document.getElementById("customerAuthMessage").innerText = "";
+    }
+
+    function toggleCustomerAuthMode() {
+      setCustomerAuthMode(customerAuthMode === "login" ? "register" : "login");
+    }
+
+    async function submitCustomerAuth(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("customerEmail").value.trim();
+      const password = document.getElementById("customerPassword").value;
+      const message = document.getElementById("customerAuthMessage");
+      const button = document.getElementById("customerAuthButton");
+
+      message.innerText = "";
+      button.disabled = true;
+      button.innerText = "Please wait...";
+
+      try {
+        if (customerAuthMode === "register") {
+          const name = document.getElementById("customerName").value.trim();
+          const confirm = document.getElementById("customerConfirmPassword").value;
+
+          if (!name) throw new Error("Please enter your full name.");
+          if (password !== confirm) throw new Error("Passwords do not match.");
+          if (password.length < 6) throw new Error("Password must be at least 6 characters.");
+
+          const result = await window.veloraAuth.createUserWithEmailAndPassword(email, password);
+          await result.user.updateProfile({ displayName: name });
+          document.getElementById("customerProfileName").innerText = name;
+          document.getElementById("customerProfileEmail").innerText = result.user.email || email;
+          navigateTo("profile");
+        } else {
+          const result = await window.veloraAuth.signInWithEmailAndPassword(email, password);
+
+          if (result.user.uid === VELORA_ADMIN_UID) {
+            showVeloraAdmin(result.user);
+            return;
+          }
+
+          navigateTo("profile");
+        }
+      } catch (error) {
+        console.error("Customer authentication error:", error);
+        const messages = {
+          "auth/email-already-in-use": "This email is already registered. Please login.",
+          "auth/invalid-email": "Please enter a valid email address.",
+          "auth/weak-password": "Password must be at least 6 characters.",
+          "auth/invalid-credential": "Incorrect email or password.",
+          "auth/user-disabled": "This account has been disabled.",
+          "auth/too-many-requests": "Too many attempts. Please try again later."
+        };
+        message.innerText = messages[error.code] || error.message || "Authentication failed.";
+      } finally {
+        button.disabled = false;
+        button.innerText = customerAuthMode === "register" ? "Create Account" : "Login";
+      }
+    }
+
+    async function customerLogout() {
+      await window.veloraAuth.signOut();
+      navigateTo("profile");
+    }
+
+    function updateCustomerProfile(user) {
+      const signedOut = document.getElementById("customerSignedOut");
+      const signedIn = document.getElementById("customerSignedIn");
+
+      const headerGuest = document.getElementById("customerHeaderAuthGuest");
+      const headerLogout = document.getElementById("customerHeaderLogout");
+
+      if (headerGuest && headerLogout) {
+        const loggedIn = !!user;
+        headerGuest.style.display = loggedIn ? "none" : "flex";
+        headerLogout.style.display = loggedIn ? "inline-flex" : "none";
+
+        headerLogout.onclick = function() {
+          if (user.uid === VELORA_ADMIN_UID) {
+            adminLogout();
+          } else {
+            customerLogout();
+          }
+        };
+      }
+
+      if (!signedOut || !signedIn) return;
+
+      const isCustomer = !!user && user.uid !== VELORA_ADMIN_UID;
+      signedOut.style.display = isCustomer ? "none" : "block";
+      signedIn.style.display = isCustomer ? "block" : "none";
+
+      if (isCustomer) {
+        document.getElementById("customerProfileName").innerText =
+          user.displayName || "VELORA Customer";
+        document.getElementById("customerProfileEmail").innerText = user.email || "";
+      }
+    }
+
+    const VELORA_ADMIN_UID = "ptdsntdKl9bDlQgs0D3Q2GQySQB2";
+
+    function showVeloraAdmin(user) {
+      document.getElementById("adminSignedInEmail").innerText = user.email || "Administrator";
+      document.getElementById("adminLoginMessage").innerText = ""; loadAdminProducts();
+      navigateTo("admin");
+    }
+
+    async function adminLogin(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      const message = document.getElementById("adminLoginMessage");
+      const button = document.getElementById("adminLoginButton");
+
+      message.innerText = "";
+      button.disabled = true;
+      button.innerText = "Checking...";
+
+      try {
+        const result = await window.veloraAuth.signInWithEmailAndPassword(email, password);
+
+        if (result.user.uid !== VELORA_ADMIN_UID) {
+          await window.veloraAuth.signOut();
+          throw new Error("This account is not authorized as a Velora administrator.");
+        }
+
+        showVeloraAdmin(result.user);
+      } catch (error) {
+        console.error("Admin login error:", error);
+        message.innerText = error.code === "auth/invalid-credential"
+          ? "Incorrect email or password."
+          : error.message || "Login failed. Please try again.";
+      } finally {
+        button.disabled = false;
+        button.innerText = "Secure Login";
+      }
+    }
+
+    async function adminLogout() {
+      await window.veloraAuth.signOut();
+      navigateTo("profile");
+    }
+
+    let veloraAdminMenuTapCount = 0;
+    let veloraAdminMenuTapTimer;
+
+    function revealVeloraAdminLogin() {
+      veloraAdminMenuTapCount++;
+      clearTimeout(veloraAdminMenuTapTimer);
+
+      veloraAdminMenuTapTimer = setTimeout(() => {
+        veloraAdminMenuTapCount = 0;
+      }, 6000);
+
+      if (veloraAdminMenuTapCount >= 5) {
+        const loginItem = document.getElementById("veloraAdminLoginMenuItem");
+        const user = window.veloraAuth.currentUser;
+        const isAdmin = user && user.uid === VELORA_ADMIN_UID;
+
+        if (loginItem && !isAdmin) {
+          loginItem.style.setProperty("display", "block", "important");
+        }
+
+        veloraAdminMenuTapCount = 0;
+      }
+    }
+
+    function updateVeloraAdminMenu(user) {
+      const item = document.getElementById("veloraAdminMenuItem");
+      const loginItem = document.getElementById("veloraAdminLoginMenuItem");
+      const isAdmin = !!user && user.uid === VELORA_ADMIN_UID;
+
+      if (item) item.style.display = isAdmin ? "block" : "none";
+      if (loginItem && isAdmin) loginItem.style.display = "none";
+    }
+
+    window.veloraAuth.onAuthStateChanged(function(user) {
+      updateVeloraAdminMenu(user);
+      updateCustomerProfile(user);
+
+      if (user && user.uid === VELORA_ADMIN_UID) {
+        showVeloraAdmin(user);
+      }
+    });
+
+  </script>
+</body>
+</html>

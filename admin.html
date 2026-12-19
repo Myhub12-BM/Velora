@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>VELORA Admin Panel</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">V</div>
+      <p class="eyebrow">VELORA FRAGRANCE</p>
+      <h1>Admin Login</h1>
+      <p class="muted">Sign in to manage your store.</p>
+      <label for="adminEmail">Email address</label>
+      <input id="adminEmail" type="email" autocomplete="username" required>
+      <label for="adminPassword">Password</label>
+      <input id="adminPassword" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit">Secure Login</button>
+      <p id="loginMessage" class="message" role="alert"></p>
+      <a class="back-link" href="index.html">← Back to Store</a>
+    </form>
+  </section>
+
+  <div id="adminApp" class="admin-app" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark small">V</div>
+        <div><strong>VELORA</strong><small>ADMIN PANEL</small></div>
+      </div>
+      <nav class="side-nav">
+        <button class="nav-item active" data-page="dashboard">Overview</button>
+        <button class="nav-item" data-page="products">Products</button>
+        <button class="nav-item" data-page="drafts">Draft Products</button>
+        <button class="nav-item" data-page="orders">Orders</button>
+        <button class="nav-item" data-page="delivery">Delivery</button>
+        <button class="nav-item" data-page="stock">Stock Management</button>
+        <button class="nav-item" data-page="customers">Customers</button>
+        <button class="nav-item" data-page="ads">Ads &amp; Banners</button>
+        <button class="nav-item" data-page="payments">Payments</button>
+        <button class="nav-item" data-page="settings">Store Settings</button>
+      </nav>
+      <a href="index.html" class="back-to-store">← Back to Store</a>
+      <button id="logoutButton" class="logout-button">Sign Out</button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">STORE MANAGEMENT</p>
+          <h1 id="pageTitle">Overview</h1>
+        </div>
+        <div class="admin-user">
+          <span class="online-dot"></span>
+          <span id="adminEmailLabel">Administrator</span>
+        </div>
+      </header>
+
+      <section id="page-dashboard" class="content-page">
+        <div class="welcome-row">
+          <div><h2>Store Overview</h2><p class="muted">Your VELORA store at a glance.</p></div>
+          <button class="refresh-button" id="refreshDashboard">Refresh Data</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Total Products</span><strong id="totalProducts">0</strong></article>
+          <article class="stat-card"><span>Active Products</span><strong id="activeProducts">0</strong></article>
+          <article class="stat-card"><span>Inactive Products</span><strong id="inactiveProducts">0</strong></article>
+          <article class="stat-card"><span>Draft Products</span><strong id="draftProducts">0</strong></article>
+        </div>
+        <div class="panel-card">
+          <h3>Admin Panel Status</h3>
+          <p id="dashboardMessage" class="muted">Connecting to store data...</p>
+        </div>
+      </section>
+
+      <section id="page-products" class="content-page" hidden>
+        <div class="welcome-row">
+          <div><h2>Products</h2><p class="muted">Products currently saved in Firestore.</p></div>
+          <button class="refresh-button" id="refreshProducts">Refresh</button>
+        </div>
+        <!-- VELORA_SEPARATE_PRODUCT_FORM_V1 -->
+        <div class="panel-card" style="margin:18px 0;">
+          <div class="welcome-row">
+            <div>
+              <h2 id="productFormHeading">Add New Product</h2>
+              <p class="muted">Manage product details, photos and prices.</p>
+            </div>
+            <button type="button" class="refresh-button" id="newProductButton">+ New Product</button>
+          </div>
+
+          <form id="adminProductForm">
+            <input type="hidden" id="adminEditProductId">
+
+            <label>Brand</label>
+            <input id="adminProductBrand" required placeholder="Brand name">
+
+            <label>Product Name</label>
+            <input id="adminProductName" required placeholder="Product name">
+
+            <label>Category</label>
+            <select id="adminProductCategory">
+              <option>Mens</option>
+              <option>Women</option>
+              <option>Unisex</option>
+              <option>Perfume Package</option>
+            </select>
+
+            <label>Tags (comma separated)</label>
+            <input id="adminProductTags" placeholder="Best Seller, New Arrival">
+
+            <label>Sizes & Prices (LKR)</label>
+            <div id="adminPriceRows"></div>
+
+            <div style="display:flex;gap:8px;margin:12px 0;">
+              <input id="adminCustomSize" placeholder="Custom size e.g. 3x5ml">
+              <button type="button" id="addCustomSizeButton">+ Add Size</button>
+            </div>
+
+            <label>Upload Product Photos (maximum 4)</label>
+            <input id="adminProductPhotoFiles" type="file"
+              accept="image/jpeg,image/png,image/webp" multiple>
+            <p id="adminPhotoUploadPreview" class="muted"></p>
+
+            <label>Existing Photo URLs (one per line)</label>
+            <textarea id="adminProductPhotos" rows="4"
+              placeholder="https://..."></textarea>
+
+            <label>Description</label>
+            <textarea id="adminProductDesc" rows="4"
+              placeholder="Product description"></textarea>
+
+            <label style="display:flex;align-items:center;gap:8px;margin:14px 0;">
+              <input type="checkbox" id="adminProductActive" checked>
+              Active product
+            </label>
+
+            <p id="adminProductMessage" class="message"></p>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+              <button type="submit" id="saveDraftButton" class="refresh-button">
+                Save as Draft
+              </button>
+              <button type="button" id="publishProductButton" class="refresh-button">
+                Publish Product
+              </button>
+              <button type="button" id="clearProductFormButton" class="refresh-button">
+                Clear Form
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <p id="productsMessage" class="muted"></p>
+        <div id="productsList" class="products-list"></div>
+      </section>
+
+      <section id="page-drafts" class="content-page" hidden>
+        <div class="panel-card"><h2>Draft Products</h2><p class="muted">Saved unpublished products.</p><div id="draftProductsList"></div></div>
+      </section>
+
+      <section id="page-orders" class="content-page" hidden>
+        <div class="panel-card"><h2>Orders</h2><p class="muted">Order management will be connected after checking the current checkout data structure.</p></div>
+      </section>
+
+      <section id="page-delivery" class="content-page" hidden>
+        <div class="panel-card"><h2>Delivery</h2><p class="muted">Delivery tracking will be added after the order workflow is connected.</p></div>
+      </section>
+
+      <section id="page-stock" class="content-page" hidden>
+        <div class="panel-card"><h2>Stock Management</h2><p class="muted">Stock tracking will be added with a proper stock data structure.</p></div>
+      </section>
+
+      <section id="page-customers" class="content-page" hidden>
+        <div class="panel-card"><h2>Customers</h2><p class="muted">Customer records will be connected to the order data.</p></div>
+      </section>
+
+      <section id="page-ads" class="content-page" hidden>
+        <div class="panel-card"><h2>Ads &amp; Banners</h2><p class="muted">Store banner management will be moved here in a later stage.</p></div>
+      </section>
+
+      <section id="page-payments" class="content-page" hidden>
+        <div class="panel-card"><h2>Payments</h2><p class="muted">Payment records and reconciliation will be connected after reviewing the checkout workflow.</p></div>
+      </section>
+
+      <section id="page-settings" class="content-page" hidden>
+        <div class="panel-card"><h2>Store Settings</h2><p class="muted">Store settings will be moved here after the core admin modules are working.</p></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
