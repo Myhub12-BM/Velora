@@ -1628,8 +1628,7 @@
     function createCardHTML(p) {
       const firstSize = Object.keys(p.variants)[0];
       const price = p.variants[firstSize];
-      const koko = (price / 3).toFixed(2);
-      const payzy = (price / 4).toFixed(2);
+
       return `
         <div class="p-card">
           <div class="p-img-box" onclick="openProductDetail(${p.id})">
@@ -1643,9 +1642,7 @@
             <div class="p-name" onclick="openProductDetail(${p.id})">${p.name}</div>
             <div class="p-price">Rs ${price.toLocaleString()}.00</div>
             <div class="bnpl-info">
-              or pay in 3 x Rs ${koko} with <span class="koko-txt">KOKO</span><br>
-              3 x Rs ${koko} or 8% Cashback with <span class="mint-pill">mintpay</span><br>
-              or up to 4 x Rs ${payzy} with <span class="payzy-txt">PayZy</span>
+              Bank Transfer · Cash on Delivery · eZ Cash
             </div>
           </div>
         </div>
@@ -1718,15 +1715,10 @@
 
     function updateDetailPricing() {
       const price = activeProduct.variants[activeSize];
-      const koko = (price / 3).toFixed(2);
-      const payzy = (price / 4).toFixed(2);
       document.getElementById("pdSizeText").innerText = activeSize;
       document.getElementById("pdPrice").innerText = `Rs ${price.toLocaleString()}.00`;
-      document.getElementById("pdBnpl").innerHTML = `
-        or pay in 3 x Rs ${koko} with <span class="koko-txt">KOKO</span><br>
-        3 x Rs ${koko} or 8% Cashback with <span class="mint-pill">mintpay</span><br>
-        or up to 4 x Rs ${payzy} with <span class="payzy-txt">PayZy</span>
-      `;
+      const info = document.getElementById("pdBnpl");
+      if (info) info.textContent = "Payment options: Direct Bank Transfer, Cash on Delivery and eZ Cash.";
     }
 
     function changeQty(delta) {
@@ -1738,6 +1730,7 @@
     function addDetailToCart() {
       const price = activeProduct.variants[activeSize];
       cart.push({
+        productId: activeProduct.id,
         name: activeProduct.name,
         size: activeSize,
         qty: activeQty,
@@ -1757,82 +1750,276 @@
     function renderCartPage() {
       const listEl = document.getElementById("cartList");
       const sumEl = document.getElementById("cartSummary");
-      if (cart.length === 0) {
-        listEl.innerHTML = `<p style="color:#71717a; text-align:center; padding:40px 0;">Your cart is empty.</p>`;
-        sumEl.innerHTML = `<button class="btn-black-pill" style="width:100%;" onclick="openCollection('All', 'Products')">Continue Shopping</button>`;
+
+      if (!cart.length) {
+        listEl.innerHTML = '<p style="color:#71717a;text-align:center;padding:40px 0;">Your cart is empty.</p>';
+        sumEl.innerHTML = '<button class="btn-black-pill" style="width:100%;" onclick="openCollection(\'All\',\'Products\')">Continue Shopping</button>';
         return;
       }
-      let grandTotal = 0;
+
+      let subtotal = 0;
+
       listEl.innerHTML = cart.map((item, i) => {
-        const sub = item.price * item.qty;
-        grandTotal += sub;
-        return `
-          <div style="display:flex; gap:12px; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid #e5e5e8;">
-            <img src="${item.photo}" style="width:65px; height:80px; object-fit:cover; border-radius:8px;">
-            <div style="flex:1;">
-              <div style="font-weight:800; font-size:13px;">${item.name}</div>
-              <div style="font-size:12px; color:#71717a;">Size: ${item.size} × ${item.qty}</div>
-              <div style="font-weight:800; font-size:13px; margin-top:4px;">Rs ${sub.toLocaleString()}.00</div>
-            </div>
-            <button onclick="removeCart(${i})" style="background:none; border:none; color:#dc2626; font-weight:700; cursor:pointer;">✕</button>
-          </div>
-        `;
+        const itemTotal = Number(item.price) * Number(item.qty);
+        subtotal += itemTotal;
+
+        return '<div style="display:flex;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid #e5e5e8;">' +
+          '<img src="' + item.photo + '" style="width:65px;height:80px;object-fit:cover;border-radius:8px;">' +
+          '<div style="flex:1;">' +
+          '<div style="font-weight:800;font-size:13px;">' + item.name + '</div>' +
+          '<div style="font-size:12px;color:#71717a;">Size: ' + item.size + ' × ' + item.qty + '</div>' +
+          '<div style="font-weight:800;font-size:13px;margin-top:4px;">Rs ' + itemTotal.toLocaleString() + '.00</div>' +
+          '</div>' +
+          '<button onclick="removeCart(' + i + ')" style="background:none;border:none;color:#dc2626;font-weight:700;">✕</button>' +
+          '</div>';
       }).join("");
 
-      sumEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; margin-bottom:14px;">
-          <span>Total</span>
-          <span>Rs ${grandTotal.toLocaleString()}.00</span>
-        </div>
-        
-        <!-- VELORA_WHATSAPP_PAYMENT_METHODS_V1 -->
-        <div style="margin:18px 0 14px;">
-          <div style="font-size:13px;font-weight:800;margin-bottom:10px;">Choose Payment Method</div>
+      const deliveryFee = 400;
+      const total = subtotal + deliveryFee;
+      const methods = ["Direct Bank Transfer", "Cash on Delivery", "eZ Cash"];
 
-          <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;cursor:pointer;">
-            <input type="radio" name="veloraPaymentMethod" value="KOKO" ${window.veloraPaymentMethod === "KOKO" || !window.veloraPaymentMethod ? "checked" : ""} onchange="window.veloraPaymentMethod=this.value">
-            <span style="font-size:18px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#ec4899 0%,#6366f1 55%,#2563eb 100%);-webkit-background-clip:text;background-clip:text;color:transparent;">KOKO</span>
-            <span style="font-size:12px;color:#52525b;">Pay in 3 instalments*</span>
-          </label>
+      if (!methods.includes(window.veloraPaymentMethod)) {
+        window.veloraPaymentMethod = "Direct Bank Transfer";
+      }
 
-          <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:8px;cursor:pointer;">
-            <input type="radio" name="veloraPaymentMethod" value="Mintpay" ${window.veloraPaymentMethod === "Mintpay" ? "checked" : ""} onchange="window.veloraPaymentMethod=this.value">
-            <span style="font-size:17px;font-weight:900;color:#142b53;">mint<span style="color:#36a9e8;">pay</span></span>
-            <span style="font-size:12px;color:#52525b;">Pay in 3 instalments*</span>
-          </label>
+      const selected = window.veloraPaymentMethod;
+      const user = window.veloraAuth.currentUser;
 
-          <label style="display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;">
-            <input type="radio" name="veloraPaymentMethod" value="Direct Bank Transfer" ${window.veloraPaymentMethod === "Direct Bank Transfer" ? "checked" : ""} onchange="window.veloraPaymentMethod=this.value">
-            <span style="font-size:13px;font-weight:800;color:#27272a;">Direct Bank Transfer</span>
-          </label>
+      let checkoutFields = '';
 
-          <p style="font-size:10px;color:#71717a;line-height:1.5;margin:9px 2px 0;">*KOKO and Mintpay payments are subject to merchant availability and approval. Payment instructions will be confirmed through WhatsApp. Bank details will be shared directly.</p>
-        </div>
-        <button class="btn-black-pill" style="width:100%;" onclick="checkoutWhatsApp()">Continue Order via WhatsApp</button>
-      `;
+      if (user) {
+        checkoutFields =
+          '<div style="margin-top:20px;padding:15px;border:1px solid #e5e5e8;border-radius:12px;">' +
+          '<h3 style="font-size:16px;margin-bottom:14px;">Delivery Details</h3>' +
+
+          '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Customer Name</label>' +
+          '<input id="checkoutCustomerName" type="text" maxlength="100" autocomplete="name" placeholder="Full name" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;">' +
+
+          '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Phone Number</label>' +
+          '<input id="checkoutPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="07XXXXXXXX" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;">' +
+
+          '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Email</label>' +
+          '<div id="checkoutEmail" style="font-size:13px;padding:12px;background:#f7f7f7;border-radius:8px;margin-bottom:12px;"></div>' +
+
+          '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">Full Delivery Address</label>' +
+          '<textarea id="checkoutAddress" maxlength="500" autocomplete="street-address" placeholder="House number, street, area..." style="width:100%;min-height:85px;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;"></textarea>' +
+
+          '<label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">City</label>' +
+          '<input id="checkoutCity" type="text" maxlength="100" autocomplete="address-level2" placeholder="Your city" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:14px;">' +
+
+          '<button id="checkoutSubmitButton" class="btn-black-pill" style="width:100%;" onclick="checkoutWhatsApp()">Place Order & Continue via WhatsApp</button>' +
+          '</div>';
+
+      } else {
+        checkoutFields =
+          '<div style="margin-top:20px;padding:16px;border:1px solid #e5e5e8;border-radius:12px;text-align:center;">' +
+          '<p style="font-size:14px;margin-bottom:12px;">Please login to place your order.</p>' +
+          '<button class="btn-black-pill" style="width:100%;" onclick="openCustomerAuth(\'login\')">Login to Continue</button>' +
+          '</div>';
+      }
+
+      sumEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;margin-bottom:8px;">' +
+        '<span>Subtotal</span><span>Rs ' + subtotal.toLocaleString() + '.00</span></div>' +
+
+        '<div style="display:flex;justify-content:space-between;margin-bottom:12px;">' +
+        '<span>Delivery Fee</span><span>Rs 400.00</span></div>' +
+
+        '<div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;border-top:1px solid #e5e5e8;padding-top:12px;">' +
+        '<span>Grand Total</span><span>Rs ' + total.toLocaleString() + '.00</span></div>' +
+
+        '<div style="margin:18px 0 14px;">' +
+        '<div style="font-size:13px;font-weight:800;margin-bottom:10px;">Choose Payment Method</div>' +
+
+        '<label><input type="radio" name="veloraPaymentMethod" value="Direct Bank Transfer" ' +
+        (selected === "Direct Bank Transfer" ? "checked" : "") +
+        ' onchange="window.veloraPaymentMethod=this.value"> Direct Bank Transfer</label><br><br>' +
+
+        '<label><input type="radio" name="veloraPaymentMethod" value="Cash on Delivery" ' +
+        (selected === "Cash on Delivery" ? "checked" : "") +
+        ' onchange="window.veloraPaymentMethod=this.value"> Cash on Delivery (COD)</label><br><br>' +
+
+        '<label><input type="radio" name="veloraPaymentMethod" value="eZ Cash" ' +
+        (selected === "eZ Cash" ? "checked" : "") +
+        ' onchange="window.veloraPaymentMethod=this.value"> eZ Cash</label><br><br>' +
+
+        '<label style="opacity:.5;"><input type="radio" disabled> KOKO — Coming Soon</label><br><br>' +
+        '<label style="opacity:.5;"><input type="radio" disabled> Mintpay — Coming Soon</label>' +
+        '</div>' + checkoutFields;
+
+      if (user) {
+        document.getElementById("checkoutCustomerName").value = user.displayName || "";
+        document.getElementById("checkoutEmail").textContent = user.email || "";
+      }
     }
 
-    function removeCart(idx) {
+function removeCart(idx) {
       cart.splice(idx, 1);
       syncCartBadges();
       renderCartPage();
     }
 
     function buyNowWhatsApp() {
-      const price = activeProduct.variants[activeSize] * activeQty;
-      const msg = `Hi Velora Fragrance! I want to order:\n• ${activeProduct.name} (${activeSize}) × ${activeQty}\nTotal: Rs ${price.toLocaleString()}.00`;
+      const subtotal = activeProduct.variants[activeSize] * activeQty;
+      const total = subtotal + 400;
+      const msg = `Hi Velora Fragrance! I want to order:
+• ${activeProduct.name} (${activeSize}) × ${activeQty}
+Subtotal: Rs ${subtotal.toLocaleString()}.00
+Delivery Fee: Rs 400.00
+Grand Total: Rs ${total.toLocaleString()}.00`;
       window.open(`https://wa.me/94703451773?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
-    function checkoutWhatsApp() {
-      if (!cart.length) return alert("Your cart is empty.");
-      const lines = cart.map(i => `• ${i.name} (${i.size}) × ${i.qty} = Rs ${(i.price * i.qty).toLocaleString()}`).join("\n");
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const payment = window.veloraPaymentMethod || "KOKO";
-      const msg = `Hi Velora Fragrance! New Order:\n${lines}\n\nGrand Total: Rs ${total.toLocaleString()}.00\nPayment Method: ${payment}\n\nPlease confirm the payment instructions. Thank you!`;
-      window.open(`https://wa.me/94703451773?text=${encodeURIComponent(msg)}`, "_blank");
+    // VELORA_FIRESTORE_CHECKOUT_V1
+    async function checkoutWhatsApp() {
+      if (!cart.length) {
+        alert("Your cart is empty.");
+        return;
+      }
+
+      const user = window.veloraAuth.currentUser;
+
+      if (!user) {
+        alert("Please login before placing your order.");
+        openCustomerAuth("login");
+        return;
+      }
+
+      const name = document.getElementById("checkoutCustomerName").value.trim();
+      const phone = document.getElementById("checkoutPhone").value.trim();
+      const address = document.getElementById("checkoutAddress").value.trim();
+      const city = document.getElementById("checkoutCity").value.trim();
+      const email = user.email || "";
+
+      if (!name || !phone || !address || !city || !email) {
+        alert("Please complete all delivery details.");
+        return;
+      }
+
+      if (!/^[+0-9][0-9\s-]{8,19}$/.test(phone)) {
+        alert("Please enter a valid phone number.");
+        return;
+      }
+
+      const methods = [
+        "Direct Bank Transfer",
+        "Cash on Delivery",
+        "eZ Cash"
+      ];
+
+      const payment = methods.includes(window.veloraPaymentMethod)
+        ? window.veloraPaymentMethod
+        : "Direct Bank Transfer";
+
+      const items = cart.map(item => ({
+        productId: item.productId || null,
+        name: String(item.name),
+        size: String(item.size),
+        qty: Number(item.qty),
+        price: Number(item.price)
+      }));
+
+      if (items.some(item =>
+        !Number.isFinite(item.price) ||
+        item.price <= 0 ||
+        !Number.isInteger(item.qty) ||
+        item.qty < 1
+      )) {
+        alert("Invalid cart item. Please refresh your cart.");
+        return;
+      }
+
+      const subtotal = items.reduce(
+        (sum, item) => sum + item.price * item.qty, 0
+      );
+
+      const deliveryFee = 400;
+      const total = subtotal + deliveryFee;
+
+      const button = document.getElementById("checkoutSubmitButton");
+      if (button) {
+        button.disabled = true;
+        button.innerText = "Saving Order...";
+      }
+
+      // Open a temporary tab during the click to avoid popup blocking.
+      const waWindow = window.open("about:blank", "_blank");
+
+      try {
+        const orderRef = window.veloraDb.collection("orders").doc();
+        const orderId = orderRef.id;
+
+        const orderData = {
+          orderId: orderId,
+          customerUid: user.uid,
+          customerName: name,
+          phone: phone,
+          address: address,
+          city: city,
+          items: items,
+          subtotal: subtotal,
+          deliveryFee: deliveryFee,
+          total: total,
+          paymentMethod: payment,
+          paymentStatus: "Pending",
+          orderStatus: "Pending",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        await orderRef.set(orderData);
+
+        const lines = items.map(item =>
+          "• " + item.name + " (" + item.size + ") × " + item.qty +
+          " = Rs " + (item.price * item.qty).toLocaleString() + ".00"
+        ).join("\n");
+
+        const msg =
+          "Hi Velora Fragrance! New Order\n" +
+          "Order ID: " + orderId + "\n\n" +
+          "Customer: " + name + "\n" +
+          "Phone: " + phone + "\n" +
+          "Email: " + email + "\n" +
+          "Address: " + address + "\n" +
+          "City: " + city + "\n\n" +
+          lines + "\n\n" +
+          "Subtotal: Rs " + subtotal.toLocaleString() + ".00\n" +
+          "Delivery Fee: Rs 400.00\n" +
+          "Grand Total: Rs " + total.toLocaleString() + ".00\n" +
+          "Payment Method: " + payment + "\n\n" +
+          "Please confirm my order. Thank you!";
+
+        const waUrl =
+          "https://wa.me/94703451773?text=" + encodeURIComponent(msg);
+
+        cart = [];
+        syncCartBadges();
+        renderCartPage();
+
+        if (waWindow) {
+          waWindow.location.href = waUrl;
+        } else {
+          window.location.href = waUrl;
+        }
+
+      } catch (error) {
+        console.error("VELORA order save failed:", error);
+
+        if (waWindow) waWindow.close();
+
+        alert(
+          "Order could not be saved. Please try again.\n" +
+          (error.message || "Unknown error")
+        );
+
+        if (button) {
+          button.disabled = false;
+          button.innerText = "Place Order & Continue via WhatsApp";
+        }
+      }
     }
-    // 6. Drawers & Filters
+
+// 6. Drawers & Filters
     function openMenuDrawer() {
       document.getElementById("menuOverlay").classList.add("active");
       document.getElementById("menuDrawer").classList.add("active");
