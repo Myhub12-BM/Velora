@@ -164,11 +164,113 @@
       </section>
 
       <section id="page-orders" class="content-page" hidden>
-        <div class="panel-card"><h2>Orders</h2><p class="muted">Order management will be connected after checking the current checkout data structure.</p></div>
+        <div class="welcome-row">
+          <div>
+            <h2>Orders Management</h2>
+            <p class="muted">View and manage customer orders.</p>
+          </div>
+          <button class="refresh-button" id="refreshOrdersButton" type="button">
+            Refresh Orders
+          </button>
+        </div>
+
+        <div class="stats-grid orders-stats">
+          <div class="stat-card">
+            <span>Total Orders</span>
+            <strong id="ordersTotalCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Pending Orders</span>
+            <strong id="ordersPendingCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Processing</span>
+            <strong id="ordersProcessingCount">0</strong>
+          </div>
+          <div class="stat-card">
+            <span>Delivered</span>
+            <strong id="ordersDeliveredCount">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-card orders-panel">
+          <div class="orders-toolbar">
+            <input
+              id="ordersSearch"
+              type="search"
+              placeholder="Search Order ID, customer, phone..."
+              autocomplete="off"
+            >
+
+            <select id="ordersStatusFilter">
+              <option value="All">All Orders</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Processing">Processing</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <p id="ordersMessage" class="muted" aria-live="polite">
+            Orders will appear here.
+          </p>
+
+          <div id="ordersList" class="orders-list"></div>
+        </div>
+
+        <div id="orderDetailsPanel" class="panel-card order-details-panel" hidden>
+          <div id="orderDetailsContent"></div>
+        </div>
       </section>
 
       <section id="page-delivery" class="content-page" hidden>
-        <div class="panel-card"><h2>Delivery</h2><p class="muted">Delivery tracking will be added after the order workflow is connected.</p></div>
+        <div class="panel-card">
+          <div class="orders-toolbar">
+            <div>
+              <h2>Delivery Management</h2>
+              <p class="muted">Manage confirmed orders and delivery tracking.</p>
+            </div>
+            <button type="button" id="refreshDeliveryButton">Refresh</button>
+          </div>
+
+          <div class="orders-stats">
+            <div class="stat-card">
+              <small>Ready / Processing</small>
+              <strong id="deliveryPendingCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <small>Shipped</small>
+              <strong id="deliveryShippedCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <small>Delivered</small>
+              <strong id="deliveryDeliveredCount">0</strong>
+            </div>
+          </div>
+
+          <div class="orders-toolbar">
+            <input id="deliverySearch" type="search"
+              placeholder="Search order, customer or phone">
+            <select id="deliveryStatusFilter">
+              <option value="All">All Delivery Orders</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Processing">Processing</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+
+          <p id="deliveryMessage" class="muted" aria-live="polite">
+            Delivery orders will appear here.
+          </p>
+          <div id="deliveryOrdersList" class="orders-list"></div>
+        </div>
+
+        <div id="deliveryDetailsPanel" class="panel-card order-details-panel" hidden>
+          <div id="deliveryDetailsContent"></div>
+        </div>
       </section>
 
       <section id="page-stock" class="content-page" hidden>

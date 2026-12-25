@@ -342,7 +342,525 @@ function openAdminPage(page) {
 
   $("pageTitle").textContent = titles[page];
   if (page === "drafts") renderDraftProducts();
+  if (page === "orders") loadAdminOrders();
+  if (page === "delivery") loadAdminDelivery();
 }
+
+
+// VELORA ORDERS MANAGEMENT V1
+
+let adminOrders = [];
+let selectedAdminOrderId = "";
+
+const ADMIN_ORDER_STATUSES = [
+  "Pending", "Confirmed", "Processing",
+  "Shipped", "Delivered", "Cancelled"
+];
+
+const ADMIN_PAYMENT_STATUSES = [
+  "Pending", "Paid", "Failed", "Refunded"
+];
+
+function formatAdminOrderDate(value) {
+  if (!value) return "Date unavailable";
+
+  const date = typeof value.toDate === "function"
+    ? value.toDate()
+    : new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+  return date.toLocaleString();
+}
+
+function getAdminOrderId(order) {
+  return String(order.orderId || order.id || "");
+}
+
+function renderAdminOrders() {
+  const list = $("ordersList");
+  if (!list) return;
+
+  const search = ($("ordersSearch")?.value || "").trim().toLowerCase();
+  const filter = $("ordersStatusFilter")?.value || "All";
+
+  $("ordersTotalCount").textContent = adminOrders.length;
+  $("ordersPendingCount").textContent =
+    adminOrders.filter(o => o.orderStatus === "Pending").length;
+  $("ordersProcessingCount").textContent =
+    adminOrders.filter(o => o.orderStatus === "Processing").length;
+  $("ordersDeliveredCount").textContent =
+    adminOrders.filter(o => o.orderStatus === "Delivered").length;
+
+  const filtered = adminOrders.filter(order => {
+    const id = getAdminOrderId(order).toLowerCase();
+    const name = String(order.customerName || "").toLowerCase();
+    const phone = String(order.phone || "").toLowerCase();
+
+    const matchesSearch =
+      !search || id.includes(search) ||
+      name.includes(search) || phone.includes(search);
+
+    const matchesStatus =
+      filter === "All" || order.orderStatus === filter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  $("ordersMessage").textContent =
+    filtered.length + " order(s) found.";
+
+  list.innerHTML = filtered.length
+    ? filtered.map(order => {
+        const id = getAdminOrderId(order);
+        const safeId = escapeAdminHTML(id);
+
+        return `
+          <article class="order-card">
+            <div class="order-card-top">
+              <strong>Order #${safeId}</strong>
+              <span class="order-status-label">
+                ${escapeAdminHTML(order.orderStatus || "Unknown")}
+              </span>
+            </div>
+
+            <div class="order-meta">
+              Customer: ${escapeAdminHTML(order.customerName || "Unknown")}<br>
+              Phone: ${escapeAdminHTML(order.phone || "-")}<br>
+              City: ${escapeAdminHTML(order.city || "-")}<br>
+              Date: ${escapeAdminHTML(formatAdminOrderDate(order.createdAt))}
+            </div>
+
+            <div class="order-card-bottom">
+              <strong>Rs ${Number(order.total || 0).toLocaleString()}</strong>
+              <button type="button"
+                data-order-view="${safeId}">
+                View Details
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("")
+    : '<div class="orders-empty">No matching orders found.</div>';
+}
+
+async function loadAdminOrders() {
+  requireAdmin();
+
+  const message = $("ordersMessage");
+  const list = $("ordersList");
+
+  if (message) message.textContent = "Loading orders...";
+  if (list) list.innerHTML = "";
+
+  try {
+    const snapshot = await adminDb
+      .collection("orders")
+      .orderBy("createdAt", "desc")
+      .limit(200)
+      .get();
+
+    adminOrders = snapshot.docs.map(doc => ({
+      ...doc.data(),
+      id: doc.id
+    }));
+
+    renderAdminOrders();
+
+    if (!adminOrders.length) {
+      message.textContent = "No orders have been placed yet.";
+    }
+  } catch (error) {
+    console.error("VELORA orders load failed:", error);
+    message.textContent =
+      "Could not load orders: " + (error.message || "Unknown error");
+  }
+}
+
+function showAdminOrderDetails(orderId) {
+  const order = adminOrders.find(
+    item => getAdminOrderId(item) === orderId
+  );
+
+  if (!order) {
+    alert("Order not found. Please refresh orders.");
+    return;
+  }
+
+  selectedAdminOrderId = orderId;
+
+  const panel = $("orderDetailsPanel");
+  const content = $("orderDetailsContent");
+
+  const items = Array.isArray(order.items) ? order.items : [];
+
+  const itemHTML = items.length
+    ? items.map(item => `
+        <div class="order-item-line">
+          <span>
+            ${escapeAdminHTML(item.name || "Product")}
+            (${escapeAdminHTML(item.size || "-")})
+            × ${Number(item.qty || 0)}
+          </span>
+          <strong>Rs ${(
+            Number(item.price || 0) * Number(item.qty || 0)
+          ).toLocaleString()}</strong>
+        </div>
+      `).join("")
+    : '<p class="muted">No item details available.</p>';
+
+  const orderOptions = ADMIN_ORDER_STATUSES.map(status => `
+    <option value="${status}" ${order.orderStatus === status ? "selected" : ""}>
+      ${status}
+    </option>
+  `).join("");
+
+  const paymentOptions = ADMIN_PAYMENT_STATUSES.map(status => `
+    <option value="${status}" ${order.paymentStatus === status ? "selected" : ""}>
+      ${status}
+    </option>
+  `).join("");
+
+  content.innerHTML = `
+    <div class="order-card-top">
+      <h2>Order Details</h2>
+      <button type="button" id="closeOrderDetailsButton">Close</button>
+    </div>
+
+    <p class="order-meta">
+      Order ID: ${escapeAdminHTML(orderId)}<br>
+      Date: ${escapeAdminHTML(formatAdminOrderDate(order.createdAt))}
+    </p>
+
+    <div class="order-detail-grid">
+      <div class="order-detail-field">
+        <small>Customer</small>
+        <strong>${escapeAdminHTML(order.customerName || "-")}</strong>
+      </div>
+      <div class="order-detail-field">
+        <small>Phone</small>
+        <strong>${escapeAdminHTML(order.phone || "-")}</strong>
+      </div>
+      <div class="order-detail-field">
+        <small>City</small>
+        <strong>${escapeAdminHTML(order.city || "-")}</strong>
+      </div>
+      <div class="order-detail-field">
+        <small>Address</small>
+        <strong>${escapeAdminHTML(order.address || "-")}</strong>
+      </div>
+      <div class="order-detail-field">
+        <small>Payment Method</small>
+        <strong>${escapeAdminHTML(order.paymentMethod || "-")}</strong>
+      </div>
+      <div class="order-detail-field">
+        <small>Customer UID</small>
+        <strong>${escapeAdminHTML(order.customerUid || "-")}</strong>
+      </div>
+    </div>
+
+    <h3>Ordered Items</h3>
+    <div class="order-items-list">${itemHTML}</div>
+
+    <div class="order-detail-grid">
+      <div class="order-detail-field">
+        <small>Subtotal</small>
+        <strong>Rs ${Number(order.subtotal || 0).toLocaleString()}</strong>
+      </div>
+      <div class="order-detail-field">
+        <small>Delivery Fee</small>
+        <strong>Rs ${Number(order.deliveryFee || 0).toLocaleString()}</strong>
+      </div>
+      <div class="order-detail-field">
+        <small>Grand Total</small>
+        <strong>Rs ${Number(order.total || 0).toLocaleString()}</strong>
+      </div>
+    </div>
+
+    <h3>Order Status</h3>
+    <div class="order-update-row">
+      <select id="adminOrderStatusSelect">${orderOptions}</select>
+      <button type="button" id="saveAdminOrderStatus">
+        Save Order Status
+      </button>
+    </div>
+
+    <h3 style="margin-top:20px">Payment Status</h3>
+    <p class="order-meta">
+      Payment method is the customer's original selection.
+      Only verification status can be changed here.
+      For COD, mark Paid after collecting the money.
+    </p>
+    <div class="order-update-row">
+      <select id="adminPaymentStatusSelect">${paymentOptions}</select>
+      <button type="button" id="saveAdminPaymentStatus">
+        Save Payment Status
+      </button>
+    </div>
+  `;
+
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function updateAdminOrderField(field, value, allowedValues) {
+  requireAdmin();
+
+  if (!selectedAdminOrderId) {
+    alert("Please select an order first.");
+    return;
+  }
+
+  if (!allowedValues.includes(value)) {
+    alert("Invalid status selected.");
+    return;
+  }
+
+  const order = adminOrders.find(
+    item => getAdminOrderId(item) === selectedAdminOrderId
+  );
+
+  if (!order) {
+    alert("Order not found. Refresh and try again.");
+    return;
+  }
+
+  try {
+    const updateData = {
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+
+    updateData[field] = value;
+
+    await adminDb.collection("orders")
+      .doc(order.id)
+      .update(updateData);
+
+    order[field] = value;
+
+    renderAdminOrders();
+    showAdminOrderDetails(selectedAdminOrderId);
+
+    alert("Order updated successfully.");
+  } catch (error) {
+    console.error("VELORA order update failed:", error);
+    alert("Could not update order: " + (error.message || "Unknown error"));
+  }
+}
+
+// Orders page navigation and controls
+document.addEventListener("click", event => {
+  const viewButton = event.target.closest("[data-order-view]");
+
+  if (viewButton) {
+    showAdminOrderDetails(viewButton.dataset.orderView);
+    return;
+  }
+
+  if (event.target.closest("#refreshOrdersButton")) {
+    loadAdminOrders();
+    return;
+  }
+
+  if (event.target.closest("#closeOrderDetailsButton")) {
+    $("orderDetailsPanel").hidden = true;
+    selectedAdminOrderId = "";
+    return;
+  }
+
+  if (event.target.closest("#saveAdminOrderStatus")) {
+    updateAdminOrderField(
+      "orderStatus",
+      $("adminOrderStatusSelect").value,
+      ADMIN_ORDER_STATUSES
+    );
+    return;
+  }
+
+  if (event.target.closest("#saveAdminPaymentStatus")) {
+    updateAdminOrderField(
+      "paymentStatus",
+      $("adminPaymentStatusSelect").value,
+      ADMIN_PAYMENT_STATUSES
+    );
+  }
+});
+
+$("ordersSearch").addEventListener("input", renderAdminOrders);
+$("ordersStatusFilter").addEventListener("change", renderAdminOrders);
+
+
+
+// VELORA DELIVERY MANAGEMENT V1
+
+let adminDeliveryOrders = [];
+
+const ADMIN_DELIVERY_STATUSES = [
+  "Confirmed", "Processing", "Shipped", "Delivered", "Cancelled"
+];
+
+function renderAdminDelivery() {
+  const list = $("deliveryOrdersList");
+  if (!list) return;
+
+  const search = ($("deliverySearch")?.value || "").trim().toLowerCase();
+  const filter = $("deliveryStatusFilter")?.value || "All";
+
+  $("deliveryPendingCount").textContent =
+    adminDeliveryOrders.filter(o => ["Confirmed", "Processing"].includes(o.orderStatus)).length;
+  $("deliveryShippedCount").textContent =
+    adminDeliveryOrders.filter(o => o.orderStatus === "Shipped").length;
+  $("deliveryDeliveredCount").textContent =
+    adminDeliveryOrders.filter(o => o.orderStatus === "Delivered").length;
+
+  const filtered = adminDeliveryOrders.filter(order => {
+    const values = [
+      getAdminOrderId(order), order.customerName, order.phone,
+      order.city, order.address, order.trackingNumber, order.courierName
+    ].join(" ").toLowerCase();
+
+    return (!search || values.includes(search)) &&
+      (filter === "All" || order.orderStatus === filter);
+  });
+
+  $("deliveryMessage").textContent = filtered.length + " delivery order(s) found.";
+
+  list.innerHTML = filtered.length ? filtered.map(order => {
+    const docId = escapeAdminHTML(order.id);
+    const displayId = escapeAdminHTML(getAdminOrderId(order));
+
+    const options = ADMIN_DELIVERY_STATUSES.map(status =>
+      '<option value="' + status + '"' +
+      (order.orderStatus === status ? " selected" : "") +
+      '>' + status + '</option>'
+    ).join("");
+
+    return '<article class="order-card delivery-card" data-delivery-id="' + docId + '">' +
+      '<div class="order-card-top"><strong>Order #' + displayId + '</strong>' +
+      '<span class="order-status-label">' + escapeAdminHTML(order.orderStatus || "Unknown") + '</span></div>' +
+      '<div class="order-meta">' +
+      'Customer: ' + escapeAdminHTML(order.customerName || "-") + '<br>' +
+      'Phone: ' + escapeAdminHTML(order.phone || "-") + '<br>' +
+      'Address: ' + escapeAdminHTML(order.address || "-") + '<br>' +
+      'City: ' + escapeAdminHTML(order.city || "-") + '<br>' +
+      'Total: Rs ' + Number(order.total || 0).toLocaleString() +
+      '</div>' +
+      '<div class="delivery-edit-fields">' +
+      '<label>Courier name<input class="delivery-courier" maxlength="100" value="' +
+      escapeAdminHTML(order.courierName || "") + '" placeholder="Courier company / rider"></label>' +
+      '<label>Tracking number<input class="delivery-tracking" maxlength="100" value="' +
+      escapeAdminHTML(order.trackingNumber || "") + '" placeholder="Tracking number"></label>' +
+      '<label>Delivery notes<textarea class="delivery-notes" maxlength="500" rows="2" placeholder="Delivery notes">' +
+      escapeAdminHTML(order.deliveryNotes || "") + '</textarea></label>' +
+      '<label>Order / delivery status<select class="delivery-status">' + options + '</select></label>' +
+      '<button type="button" data-delivery-save>Save Delivery Details</button>' +
+      '</div></article>';
+  }).join("") : '<div class="orders-empty">No matching delivery orders found.</div>';
+}
+
+async function loadAdminDelivery() {
+  requireAdmin();
+
+  const message = $("deliveryMessage");
+  const list = $("deliveryOrdersList");
+
+  if (message) message.textContent = "Loading delivery orders...";
+  if (list) list.innerHTML = "";
+
+  try {
+    const snapshot = await adminDb.collection("orders")
+      .orderBy("createdAt", "desc").limit(200).get();
+
+    adminDeliveryOrders = snapshot.docs.map(doc => ({
+      ...doc.data(),
+      id: doc.id
+    })).filter(order => order.orderStatus !== "Pending");
+
+    renderAdminDelivery();
+
+    if (!adminDeliveryOrders.length) {
+      message.textContent = "No confirmed delivery orders yet.";
+    }
+  } catch (error) {
+    console.error("VELORA delivery load failed:", error);
+    if (message) message.textContent =
+      "Could not load delivery orders: " + (error.message || "Unknown error");
+  }
+}
+
+async function saveAdminDelivery(card) {
+  requireAdmin();
+
+  const docId = card?.dataset.deliveryId;
+  const order = adminDeliveryOrders.find(item => item.id === docId);
+
+  if (!order) {
+    alert("Order not found. Please refresh the Delivery page.");
+    return;
+  }
+
+  const courierName = card.querySelector(".delivery-courier").value.trim();
+  const trackingNumber = card.querySelector(".delivery-tracking").value.trim();
+  const deliveryNotes = card.querySelector(".delivery-notes").value.trim();
+  const orderStatus = card.querySelector(".delivery-status").value;
+
+  if (courierName.length > 100 || trackingNumber.length > 100 ||
+      deliveryNotes.length > 500) {
+    alert("Please check the field lengths.");
+    return;
+  }
+
+  if (!ADMIN_DELIVERY_STATUSES.includes(orderStatus)) {
+    alert("Invalid delivery status.");
+    return;
+  }
+
+  const button = card.querySelector("[data-delivery-save]");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    await adminDb.collection("orders").doc(docId).update({
+      courierName,
+      trackingNumber,
+      deliveryNotes,
+      orderStatus,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    Object.assign(order, {
+      courierName, trackingNumber, deliveryNotes, orderStatus
+    });
+
+    renderAdminDelivery();
+    alert("Delivery details saved successfully.");
+  } catch (error) {
+    console.error("VELORA delivery update failed:", error);
+    alert("Could not save delivery details: " + (error.message || "Unknown error"));
+    button.disabled = false;
+    button.textContent = "Save Delivery Details";
+  }
+}
+
+document.addEventListener("click", event => {
+  const saveButton = event.target.closest("[data-delivery-save]");
+
+  if (saveButton) {
+    saveAdminDelivery(saveButton.closest("[data-delivery-id]"));
+    return;
+  }
+
+  if (event.target.closest("#refreshDeliveryButton")) {
+    loadAdminDelivery();
+  }
+});
+
+$("deliverySearch")?.addEventListener("input", renderAdminDelivery);
+$("deliveryStatusFilter")?.addEventListener("change", renderAdminDelivery);
+
+// END VELORA DELIVERY MANAGEMENT V1
+
+// END VELORA ORDERS MANAGEMENT V1
 
 function resetProductForm() {
   $("adminProductForm").reset();

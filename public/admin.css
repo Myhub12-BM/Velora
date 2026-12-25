@@ -592,3 +592,240 @@ body {
 .logout-button {
   margin-top: 0;
 }
+
+
+/* VELORA ORDERS MANAGEMENT V1 */
+.orders-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.orders-toolbar input,
+.orders-toolbar select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e5e5e8;
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 13px;
+}
+
+.orders-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.order-card {
+  border: 1px solid #e5e5e8;
+  padding: 15px;
+  display: grid;
+  gap: 10px;
+  background: #fff;
+}
+
+.order-card-top,
+.order-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.order-card strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.order-meta {
+  color: #71717a;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.order-status-label {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 1px solid #e5e5e8;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fafafa;
+}
+
+.order-card button,
+.order-details-panel button,
+.order-details-panel select {
+  border: 1px solid #d4af37;
+  background: #fff;
+  color: #111;
+  padding: 9px 12px;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.order-card button:hover,
+.order-details-panel button:hover {
+  background: #d4af37;
+}
+
+.order-details-panel {
+  margin-top: 18px;
+}
+
+.order-details-panel h2,
+.order-details-panel h3 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+}
+
+.order-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.order-detail-field {
+  min-width: 0;
+  padding: 11px;
+  background: #fafafa;
+  border: 1px solid #e5e5e8;
+  overflow-wrap: anywhere;
+}
+
+.order-detail-field small {
+  display: block;
+  color: #71717a;
+  margin-bottom: 5px;
+}
+
+.order-items-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.order-item-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #eee;
+  padding: 9px 0;
+  font-size: 12px;
+}
+
+.order-update-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.order-update-row select {
+  min-width: 0;
+}
+
+.orders-empty {
+  padding: 25px 10px;
+  text-align: center;
+  color: #71717a;
+  font-size: 13px;
+}
+
+@media(max-width:600px) {
+  .orders-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .orders-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .order-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-update-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* END VELORA ORDERS MANAGEMENT V1 */
+
+
+/* VELORA DELIVERY MANAGEMENT V1 */
+
+.delivery-edit-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #eee;
+}
+
+.delivery-edit-fields label {
+  display: grid;
+  gap: 6px;
+  color: #555;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.delivery-edit-fields input,
+.delivery-edit-fields textarea,
+.delivery-edit-fields select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #dedede;
+  border-radius: 3px;
+  background: #fff;
+  color: #111;
+  padding: 11px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.delivery-edit-fields input:focus,
+.delivery-edit-fields textarea:focus,
+.delivery-edit-fields select:focus {
+  outline: none;
+  border-color: #d4af37;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.12);
+}
+
+.delivery-edit-fields textarea {
+  resize: vertical;
+  min-height: 65px;
+}
+
+.delivery-edit-fields button {
+  align-self: end;
+  min-height: 40px;
+  background: #d4af37;
+  border: 1px solid #d4af37;
+  color: #111;
+  font-weight: 700;
+}
+
+.delivery-edit-fields button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media(max-width:600px) {
+  .delivery-edit-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* END VELORA DELIVERY MANAGEMENT V1 */
