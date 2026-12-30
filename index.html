@@ -2660,6 +2660,44 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
     }
 
 
+    // VELORA_COURIER_TRACKING_COPY_V1
+    async function copyCustomerTrackingNumber(button) {
+      const tracking = button && button.getAttribute("data-tracking");
+      if (!tracking) return;
+
+      const original = button.textContent;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(tracking);
+        } else {
+          const field = document.createElement("textarea");
+          field.value = tracking;
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("Copy command unavailable");
+        }
+
+        button.textContent = "Copied!";
+        button.style.background = "#e8f5e9";
+        button.style.color = "#246b35";
+        setTimeout(function() {
+          if (button.isConnected) {
+            button.textContent = original;
+            button.style.background = "#fff";
+            button.style.color = "#8a7025";
+          }
+        }, 1800);
+      } catch (error) {
+        console.error("Tracking number copy failed:", error);
+        button.textContent = "Copy failed";
+      }
+    }
+
     // VELORA_CUSTOMER_ORDER_TIMELINE_V1
     function renderCustomerOrderTimeline(statusValue) {
       const status = String(statusValue || "Pending").trim().toLowerCase();
@@ -2799,8 +2837,17 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
                   <div><strong>Order Status:</strong> ${orderStatus}</div>
                   ${renderCustomerOrderTimeline(data.orderStatus || "Pending")}
                   <div style="margin-top:4px;"><strong>Payment:</strong> ${paymentStatus}</div>
-                  <div style="margin-top:4px;"><strong>Courier:</strong> ${courier}</div>
-                  <div style="margin-top:4px;"><strong>Tracking Number:</strong> ${tracking}</div>
+                  <div style="margin-top:10px;padding:10px;border:1px solid #eee;border-radius:9px;background:#fafafa;">
+                    <div style="font-size:11px;color:#777;font-weight:700;">COURIER</div>
+                    <div style="margin-top:3px;font-weight:700;">${courier}</div>
+                    <div style="font-size:11px;color:#777;font-weight:700;margin-top:10px;">TRACKING NUMBER</div>
+                    ${data.trackingNumber ? `
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;">
+                        <span style="font-weight:800;overflow-wrap:anywhere;">${tracking}</span>
+                        <button type="button" data-tracking="${tracking}" onclick="copyCustomerTrackingNumber(this)" style="border:1px solid #b99a38;border-radius:7px;background:#fff;color:#8a7025;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer;">Copy</button>
+                      </div>
+                    ` : '<div style="margin-top:4px;color:#888;">Awaiting tracking details</div>'}
+                  </div>
                   ${notes ? "<div style='margin-top:7px;'><strong>Delivery Notes:</strong> " + notes + "</div>" : ""}
                 </div>
                 ${items ? "<div style='border-top:1px solid #eee;margin-top:10px;padding-top:8px;font-size:12px;'><strong>Items</strong><ul style='padding-left:18px;margin-top:5px;'>" + items + "</ul></div>" : ""}
