@@ -616,6 +616,11 @@ async function updateAdminOrderField(field, value, allowedValues) {
     return;
   }
 
+  if (!["orderStatus", "paymentStatus"].includes(field)) {
+    alert("Invalid order field.");
+    return;
+  }
+
   const order = adminOrders.find(
     item => getAdminOrderId(item) === selectedAdminOrderId
   );
@@ -626,22 +631,72 @@ async function updateAdminOrderField(field, value, allowedValues) {
   }
 
   try {
-    const updateData = {
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    };
+    const orderRef = adminDb.collection("orders").doc(order.id);
+    const notificationRef = adminDb.collection("notifications").doc();
 
-    updateData[field] = value;
+    const result = await adminDb.runTransaction(async transaction => {
+      const orderSnapshot = await transaction.get(orderRef);
 
-    await adminDb.collection("orders")
-      .doc(order.id)
-      .update(updateData);
+      if (!orderSnapshot.exists) {
+        throw new Error("Order no longer exists. Refresh orders and try again.");
+      }
+
+      const currentOrder = orderSnapshot.data() || {};
+      const previousValue = currentOrder[field];
+
+      if (previousValue === value) {
+        return { changed: false };
+      }
+
+      const updateData = {
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      updateData[field] = value;
+
+      if (field === "orderStatus") {
+        if (
+          typeof currentOrder.customerUid !== "string" ||
+          !currentOrder.customerUid.trim()
+        ) {
+          throw new Error("This order has no valid customer UID. No changes were saved.");
+        }
+
+        const orderId = String(currentOrder.orderId || order.id);
+        const message = "Your order status has been updated to " + value + ".";
+
+        transaction.update(orderRef, updateData);
+
+        transaction.set(notificationRef, {
+          customerUid: currentOrder.customerUid,
+          orderId: orderId,
+          orderStatus: value,
+          message: message,
+          read: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } else {
+        transaction.update(orderRef, updateData);
+      }
+
+      return { changed: true };
+    });
+
+    if (!result.changed) {
+      alert("No change: this order already has that status.");
+      return;
+    }
 
     order[field] = value;
 
     renderAdminOrders();
     showAdminOrderDetails(selectedAdminOrderId);
 
-    alert("Order updated successfully.");
+    alert(
+      field === "orderStatus"
+        ? "Order status and customer notification saved successfully."
+        : "Payment status updated successfully."
+    );
   } catch (error) {
     console.error("VELORA order update failed:", error);
     alert("Could not update order: " + (error.message || "Unknown error"));

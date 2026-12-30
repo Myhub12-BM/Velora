@@ -1,0 +1,136 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "ptdsntdKl9bDlQgs0D3Q2GQySQB2";
+    }
+
+    function isValidOrder(orderId) {
+      let d = request.resource.data;
+
+      return request.auth != null
+        && d.keys().hasAll([
+          "orderId", "customerUid", "customerName", "phone",
+          "address", "city", "items", "subtotal", "deliveryFee",
+          "total", "paymentMethod", "paymentStatus", "orderStatus",
+          "createdAt", "updatedAt"
+        ])
+        && d.keys().hasOnly([
+          "orderId", "customerUid", "customerName", "phone",
+          "address", "city", "items", "subtotal", "deliveryFee",
+          "total", "paymentMethod", "paymentStatus", "orderStatus",
+          "createdAt", "updatedAt"
+        ])
+        && d.orderId == orderId
+        && d.customerUid == request.auth.uid
+        && d.customerName is string
+        && d.customerName.size() > 0
+        && d.customerName.size() <= 100
+        && d.phone is string
+        && d.phone.size() >= 9
+        && d.phone.size() <= 30
+        && d.address is string
+        && d.address.size() > 0
+        && d.address.size() <= 500
+        && d.city is string
+        && d.city.size() > 0
+        && d.city.size() <= 100
+        && d.items is list
+        && d.items.size() > 0
+        && d.items.size() <= 20
+        && d.subtotal is number
+        && d.subtotal > 0
+        && d.deliveryFee == 400
+        && d.total == d.subtotal + 400
+        && d.paymentMethod in [
+          "Direct Bank Transfer",
+          "Cash on Delivery",
+          "eZ Cash"
+        ]
+        && d.paymentStatus == "Pending"
+        && d.orderStatus == "Pending"
+        && d.createdAt is timestamp
+        && d.updatedAt is timestamp;
+    }
+
+    match /products/{productId} {
+      allow get, list: if isAdmin()
+        || resource.data.active == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /ads/{adId} {
+      allow get, list: if isAdmin()
+        || resource.data.active == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get, list: if isAdmin()
+        || (
+          request.auth != null
+          && resource.data.customerUid == request.auth.uid
+        );
+      allow create: if isAdmin() || isValidOrder(orderId);
+      allow update, delete: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow get, list: if isAdmin()
+        || (
+          request.auth != null
+          && resource.data.customerUid == request.auth.uid
+        );
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasAll([
+          "customerUid", "orderId", "orderStatus",
+          "message", "read", "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "customerUid", "orderId", "orderStatus",
+          "message", "read", "createdAt"
+        ])
+        && request.resource.data.customerUid is string
+        && request.resource.data.customerUid.size() > 0
+        && request.resource.data.orderId is string
+        && request.resource.data.orderId.size() > 0
+        && request.resource.data.orderStatus in [
+          "Pending", "Confirmed", "Processing",
+          "Shipped", "Delivered", "Cancelled"
+        ]
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 300
+        && request.resource.data.read == false
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if isAdmin()
+        || (
+          request.auth != null
+          && resource.data.customerUid == request.auth.uid
+          && resource.data.read == false
+          && request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(["read"])
+          && request.resource.data.read == true
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    match /customers/{customerId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

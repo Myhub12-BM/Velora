@@ -1222,6 +1222,16 @@
       <button onclick="customerLogout()" style="margin-top:16px;border:1px solid #ddd;background:white;border-radius:8px;padding:10px 16px;font-weight:700;">Logout</button>
     </div>
 
+    <!-- VELORA_CUSTOMER_NOTIFICATIONS_V1 -->
+    <div id="customerNotificationsPanel" style="display:none;border:1px solid var(--gray-200);border-radius:14px;padding:16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="font-weight:800;">Notifications <span id="customerUnreadCount" style="font-size:11px;color:#a1842c;"></span></div>
+        <button type="button" onclick="refreshCustomerNotifications()" style="border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;">Refresh</button>
+      </div>
+      <p id="customerNotificationsMessage" style="font-size:12px;color:var(--gray-500);">Login to view notifications.</p>
+      <div id="customerNotificationsList"></div>
+    </div>
+
     <!-- VELORA_CUSTOMER_ORDER_TRACKING_V1 -->
     <div id="customerOrdersPanel" style="display:none;border:1px solid var(--gray-200);border-radius:14px;padding:16px;margin-bottom:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
@@ -2867,6 +2877,144 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
       }
     }
 
+    // VELORA_CUSTOMER_NOTIFICATIONS_JS_V1
+    let customerNotificationsRequestVersion = 0;
+
+    function clearCustomerNotifications(message) {
+      customerNotificationsRequestVersion++;
+
+      const list = document.getElementById("customerNotificationsList");
+      const status = document.getElementById("customerNotificationsMessage");
+      const count = document.getElementById("customerUnreadCount");
+
+      if (list) list.innerHTML = "";
+      if (status) status.textContent = message || "Login to view notifications.";
+      if (count) count.textContent = "";
+    }
+
+    async function loadCustomerNotifications(user) {
+      const version = ++customerNotificationsRequestVersion;
+      const list = document.getElementById("customerNotificationsList");
+      const status = document.getElementById("customerNotificationsMessage");
+      const count = document.getElementById("customerUnreadCount");
+
+      if (!user || user.uid === VELORA_ADMIN_UID) {
+        clearCustomerNotifications("Login with your customer account to view notifications.");
+        return;
+      }
+
+      if (list) list.innerHTML = "";
+      if (status) status.textContent = "Loading notifications...";
+
+      try {
+        const snapshot = await window.veloraDb
+          .collection("notifications")
+          .where("customerUid", "==", user.uid)
+          .get();
+
+        if (
+          version !== customerNotificationsRequestVersion ||
+          !window.veloraAuth.currentUser ||
+          window.veloraAuth.currentUser.uid !== user.uid
+        ) return;
+
+        const notifications = snapshot.docs
+          .map(function(doc) {
+            return { id: doc.id, data: doc.data() || {} };
+          })
+          .filter(function(item) {
+            return item.data.customerUid === user.uid;
+          })
+          .sort(function(a, b) {
+            return customerOrderTimestamp(b.data) - customerOrderTimestamp(a.data);
+          });
+
+        const unread = notifications.filter(function(item) {
+          return item.data.read !== true;
+        }).length;
+
+        if (count) count.textContent = unread ? "(" + unread + " unread)" : "(0 unread)";
+
+        if (!notifications.length) {
+          if (status) status.textContent = "You have no notifications yet.";
+          return;
+        }
+
+        if (status) status.textContent = notifications.length + " notification(s).";
+
+        if (list) {
+          list.innerHTML = notifications.map(function(item) {
+            const data = item.data;
+            const orderId = escapeCustomerOrderText(data.orderId || "N/A");
+            const message = escapeCustomerOrderText(data.message || "Your order status has been updated.");
+            const orderStatus = escapeCustomerOrderText(data.orderStatus || "Updated");
+            const date = escapeCustomerOrderText(customerOrderDate(data));
+            const read = data.read === true;
+            const notificationId = escapeCustomerOrderText(item.id);
+
+            return `
+              <article style="border:1px solid #eee;border-radius:10px;padding:12px;margin-top:9px;background:${read ? "#fff" : "#fffdf5"};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:13px;">Order #${orderId}</strong>
+                  <span style="font-size:10px;font-weight:800;color:${read ? "#888" : "#9a7924"};">${read ? "READ" : "UNREAD"}</span>
+                </div>
+                <div style="font-size:12px;font-weight:700;margin-top:7px;">${orderStatus}</div>
+                <p style="font-size:12px;color:#555;margin-top:5px;">${message}</p>
+                <div style="font-size:10px;color:#888;margin-top:7px;">${date}</div>
+                ${read ? "" : '<button type="button" data-notification-id="' + notificationId + '" onclick="markCustomerNotificationRead(this)" style="margin-top:9px;border:1px solid #b99a38;border-radius:7px;background:#fff;color:#8a7025;padding:7px 12px;font-size:11px;font-weight:700;">Mark as Read</button>'}
+              </article>
+            `;
+          }).join("");
+        }
+      } catch (error) {
+        if (version !== customerNotificationsRequestVersion) return;
+
+        console.error("Customer notification loading failed:", error);
+        if (status) status.textContent = "Unable to load notifications. Please try Refresh again.";
+        if (list) list.innerHTML = "";
+        if (count) count.textContent = "";
+      }
+    }
+
+    function refreshCustomerNotifications() {
+      const user = window.veloraAuth.currentUser;
+
+      if (!user || user.uid === VELORA_ADMIN_UID) {
+        clearCustomerNotifications("Please login with your customer account.");
+        return;
+      }
+
+      loadCustomerNotifications(user);
+    }
+
+    async function markCustomerNotificationRead(button) {
+      const user = window.veloraAuth.currentUser;
+      const notificationId = button && button.getAttribute("data-notification-id");
+
+      if (!user || user.uid === VELORA_ADMIN_UID || !notificationId) return;
+
+      button.disabled = true;
+      button.textContent = "Updating...";
+
+      try {
+        await window.veloraDb.collection("notifications")
+          .doc(notificationId)
+          .update({ read: true });
+
+        if (
+          window.veloraAuth.currentUser &&
+          window.veloraAuth.currentUser.uid === user.uid
+        ) {
+          await loadCustomerNotifications(user);
+        }
+      } catch (error) {
+        console.error("Customer notification read update failed:", error);
+        button.disabled = false;
+        button.textContent = "Try Again";
+        alert("Could not mark notification as read. Please try again.");
+      }
+    }
+
     function refreshCustomerOrders() {
       const user = window.veloraAuth.currentUser;
 
@@ -2908,6 +3056,15 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
       const ordersPanel = document.getElementById("customerOrdersPanel");
       if (ordersPanel) ordersPanel.style.display = isCustomer ? "block" : "none";
       if (!isCustomer) clearCustomerOrders("Login with your customer account to view orders.");
+
+      const notificationsPanel = document.getElementById("customerNotificationsPanel");
+      if (notificationsPanel) notificationsPanel.style.display = isCustomer ? "block" : "none";
+
+      if (isCustomer) {
+        loadCustomerNotifications(user);
+      } else {
+        clearCustomerNotifications("Login with your customer account to view notifications.");
+      }
 
       if (isCustomer) {
         document.getElementById("customerProfileName").innerText =
