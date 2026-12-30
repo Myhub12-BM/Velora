@@ -274,7 +274,34 @@
       </section>
 
       <section id="page-stock" class="content-page" hidden>
-        <div class="panel-card"><h2>Stock Management</h2><p class="muted">Stock tracking will be added with a proper stock data structure.</p></div>
+        <div class="panel-card">
+          <h2>Stock Management</h2>
+          <p class="muted">Manage available quantities separately for each product size.</p>
+
+          <div class="stock-summary-grid">
+            <div class="stat-card">
+              <span>Total Stock Units</span>
+              <strong id="stockTotalUnits">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>In Stock</span>
+              <strong id="stockInCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Low Stock</span>
+              <strong id="stockLowCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Out of Stock</span>
+              <strong id="stockOutCount">0</strong>
+            </div>
+          </div>
+
+          <p id="stockMessage" class="muted" aria-live="polite">
+            Stock information will appear here.
+          </p>
+          <div id="stockList" class="stock-list"></div>
+        </div>
       </section>
 
       <section id="page-customers" class="content-page" hidden>

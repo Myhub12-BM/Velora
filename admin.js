@@ -63,7 +63,7 @@ function requireAdmin() {
   return user;
 }
 
-function addAdminPriceRow(size, price = "") {
+function addAdminPriceRow(size, price = "", stock = "") {
   const row = document.createElement("div");
   row.className = "admin-price-row";
   row.dataset.size = size;
@@ -74,7 +74,12 @@ function addAdminPriceRow(size, price = "") {
       class="admin-price-input"
       data-size="${escapeAdminHTML(size)}"
       value="${escapeAdminHTML(price)}"
-      placeholder="Price in LKR">
+      placeholder="Price (LKR)">
+    <input type="number" min="0" step="1"
+      class="admin-stock-input"
+      data-size="${escapeAdminHTML(size)}"
+      value="${escapeAdminHTML(stock)}"
+      placeholder="Stock (units)">
     <button type="button" class="remove-size-button">Remove</button>
   `;
 
@@ -101,6 +106,28 @@ function getAdminVariants() {
   });
 
   return variants;
+}
+
+function getAdminStockBySize(variants) {
+  const stockBySize = {};
+
+  document.querySelectorAll(".admin-stock-input").forEach(input => {
+    const size = input.dataset.size;
+    const raw = input.value.trim();
+
+    if (!Object.prototype.hasOwnProperty.call(variants, size)) return;
+    if (raw === "") return;
+
+    const stock = Number(raw);
+
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("Stock for " + size + " must be a whole number of 0 or more.");
+    }
+
+    stockBySize[size] = stock;
+  });
+
+  return stockBySize;
 }
 
 function previewAdminPhotos() {
@@ -228,6 +255,7 @@ async function loadAdminProducts() {
 
     renderAdminProducts();
     renderDraftProducts();
+    renderStockManagement();
 
     $("dashboardMessage").textContent =
       "Connected successfully. Products loaded from Firestore.";
@@ -316,6 +344,144 @@ function renderDraftProducts() {
     : '<p class="muted">No draft products found.</p>';
 }
 
+
+function getStockState(value) {
+  if (value === undefined || value === null || value === "") {
+    return "Not Set";
+  }
+
+  const stock = Number(value);
+
+  if (!Number.isInteger(stock) || stock < 0) return "Invalid";
+  if (stock === 0) return "Out of Stock";
+  if (stock <= 5) return "Low Stock";
+  return "In Stock";
+}
+
+function renderStockManagement() {
+  const list = $("stockList");
+  if (!list) return;
+
+  let total = 0;
+  let inStock = 0;
+  let lowStock = 0;
+  let outStock = 0;
+  let notSet = 0;
+  let invalid = 0;
+
+  const rows = [];
+
+  adminProducts.forEach(product => {
+    if (product.status === "draft") return;
+
+    const variants = product.variants || {};
+    const stockBySize = product.stockBySize || {};
+
+    Object.keys(variants).forEach(size => {
+      const stock = stockBySize[size];
+      const state = getStockState(stock);
+
+      if (state === "Not Set") notSet++;
+      else if (state === "Invalid") invalid++;
+      else {
+        total += Number(stock);
+        if (state === "In Stock") inStock++;
+        if (state === "Low Stock") lowStock++;
+        if (state === "Out of Stock") outStock++;
+      }
+
+      rows.push({ product, size, stock, state });
+    });
+  });
+
+  $("stockTotalUnits").textContent = total;
+  $("stockInCount").textContent = inStock;
+  $("stockLowCount").textContent = lowStock;
+  $("stockOutCount").textContent = outStock;
+
+  $("stockMessage").textContent =
+    rows.length + " size variant(s) · " +
+    notSet + " not set · " + invalid + " invalid.";
+
+  list.innerHTML = rows.length ? rows.map(row => {
+    const id = escapeAdminHTML(row.product.firestoreId);
+    const size = escapeAdminHTML(row.size);
+    const name = escapeAdminHTML(row.product.name || "Unnamed Product");
+    const value = row.stock === undefined || row.stock === null
+      ? "" : escapeAdminHTML(row.stock);
+
+    return `
+      <div class="stock-row">
+        <div class="stock-product-info">
+          <strong>${name}</strong>
+          <small>${size} · ${row.state}</small>
+        </div>
+        <input type="number" min="0" step="1"
+          class="stock-edit-input"
+          value="${value}"
+          placeholder="Units">
+        <button type="button"
+          class="stock-update-button"
+          data-stock-update="true"
+          data-product-id="${id}"
+          data-size="${size}">Update</button>
+      </div>
+    `;
+  }).join("") : '<p class="muted">No product variants found.</p>';
+}
+
+async function updateProductStock(productId, size, value) {
+  requireAdmin();
+
+  const raw = String(value).trim();
+  const stock = Number(raw);
+
+  if (raw === "" || !Number.isInteger(stock) || stock < 0) {
+    throw new Error("Enter a whole number of 0 or more.");
+  }
+
+  const product = adminProducts.find(p =>
+    String(p.firestoreId) === String(productId)
+  );
+
+  if (!product ||
+      !Object.prototype.hasOwnProperty.call(product.variants || {}, size)) {
+    throw new Error("Product size not found. Refresh and try again.");
+  }
+
+  const ref = adminDb.collection("products").doc(productId);
+
+  await adminDb.runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+
+    if (!snapshot.exists) {
+      throw new Error("Product no longer exists.");
+    }
+
+    const latest = snapshot.data() || {};
+    const latestVariants = latest.variants || {};
+
+    if (!Object.prototype.hasOwnProperty.call(latestVariants, size)) {
+      throw new Error("This product size has changed. Refresh the page.");
+    }
+
+    const latestStock = { ...(latest.stockBySize || {}) };
+    latestStock[size] = stock;
+
+    transaction.update(ref, {
+      stockBySize: latestStock,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  });
+
+  product.stockBySize = {
+    ...(product.stockBySize || {}),
+    [size]: stock
+  };
+
+  renderStockManagement();
+}
+
 function openAdminPage(page) {
   const titles = {
     dashboard: "Overview",
@@ -342,6 +508,7 @@ function openAdminPage(page) {
 
   $("pageTitle").textContent = titles[page];
   if (page === "drafts") renderDraftProducts();
+  if (page === "stock") renderStockManagement();
   if (page === "orders") loadAdminOrders();
   if (page === "delivery") loadAdminDelivery();
 }
@@ -957,7 +1124,11 @@ function editAdminProduct(id) {
   const variants = product.variants || {};
   const sizes = [...new Set([...STANDARD_SIZES, ...Object.keys(variants)])];
 
-  sizes.forEach(size => addAdminPriceRow(size, variants[size] ?? ""));
+  sizes.forEach(size => addAdminPriceRow(
+    size,
+    variants[size] ?? "",
+    (product.stockBySize || {})[size] ?? ""
+  ));
 
   $("adminProductMessage").textContent =
     "Editing: " + (product.name || "Product");
@@ -1003,6 +1174,13 @@ async function saveAdminProduct(event, mode) {
       .split(",").map(s => s.trim()).filter(Boolean);
     const desc = $("adminProductDesc").value.trim();
     const variants = getAdminVariants();
+    const stockBySize = getAdminStockBySize(variants);
+
+    for (const size of Object.keys(variants)) {
+      if (!Object.prototype.hasOwnProperty.call(stockBySize, size)) {
+        throw new Error("Enter stock quantity for " + size + ". Use 0 if unavailable.");
+      }
+    }
 
     if (!brand || !name) throw new Error("Brand and product name are required.");
     if (!Object.keys(variants).length) {
@@ -1052,6 +1230,7 @@ async function saveAdminProduct(event, mode) {
       category,
       tags,
       variants,
+      stockBySize,
       photos,
       desc,
       status: mode === "draft" ? "draft" : "published",
@@ -1230,6 +1409,34 @@ $("addCustomSizeButton").addEventListener("click", () => {
 
   addAdminPriceRow(size);
   input.value = "";
+});
+
+// VELORA STOCK UPDATE EVENTS
+document.addEventListener("click", async event => {
+  const button = event.target.closest("[data-stock-update]");
+  if (!button) return;
+
+  const row = button.closest(".stock-row");
+  const input = row ? row.querySelector(".stock-edit-input") : null;
+
+  if (!input) return;
+
+  button.disabled = true;
+
+  try {
+    await updateProductStock(
+      button.dataset.productId,
+      button.dataset.size,
+      input.value
+    );
+
+    $("stockMessage").textContent = "Stock updated successfully.";
+  } catch (error) {
+    console.error("Stock update error:", error);
+    alert("Stock update failed: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 // Product actions
