@@ -1222,6 +1222,16 @@
       <button onclick="customerLogout()" style="margin-top:16px;border:1px solid #ddd;background:white;border-radius:8px;padding:10px 16px;font-weight:700;">Logout</button>
     </div>
 
+    <!-- VELORA_CUSTOMER_ORDER_TRACKING_V1 -->
+    <div id="customerOrdersPanel" style="display:none;border:1px solid var(--gray-200);border-radius:14px;padding:16px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="font-weight:800;">My Orders</div>
+        <button type="button" onclick="refreshCustomerOrders()" style="border:1px solid #ddd;background:#fff;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;">Refresh</button>
+      </div>
+      <p id="customerOrdersMessage" style="font-size:12px;color:var(--gray-500);">Login to view your orders.</p>
+      <div id="customerOrdersList"></div>
+    </div>
+
     <div style="border:1px solid var(--gray-200);border-radius:14px;padding:16px;">
       <div style="font-weight:700;margin-bottom:4px;">Order Support & Tracking</div>
       <p style="font-size:12px;color:var(--gray-500);margin-bottom:12px;">Track your parcel or message us directly on WhatsApp.</p>
@@ -2622,6 +2632,150 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
       navigateTo("profile");
     }
 
+    // VELORA_CUSTOMER_ORDER_TRACKING_V1
+    let customerOrdersRequestVersion = 0;
+
+    function escapeCustomerOrderText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[char];
+      });
+    }
+
+    function customerOrderTimestamp(data) {
+      const value = data.createdAt;
+      if (value && typeof value.toMillis === "function") return value.toMillis();
+      if (value && typeof value.seconds === "number") return value.seconds * 1000;
+      return 0;
+    }
+
+    function customerOrderDate(data) {
+      const timestamp = customerOrderTimestamp(data);
+      return timestamp ? new Date(timestamp).toLocaleString() : "Date unavailable";
+    }
+
+    function clearCustomerOrders(message) {
+      customerOrdersRequestVersion++;
+
+      const list = document.getElementById("customerOrdersList");
+      const status = document.getElementById("customerOrdersMessage");
+
+      if (list) list.innerHTML = "";
+      if (status) status.textContent = message || "Login to view your orders.";
+    }
+
+    async function loadCustomerOrders(user) {
+      const version = ++customerOrdersRequestVersion;
+      const list = document.getElementById("customerOrdersList");
+      const status = document.getElementById("customerOrdersMessage");
+
+      if (!user || user.uid === VELORA_ADMIN_UID) {
+        clearCustomerOrders("Login with your customer account to view orders.");
+        return;
+      }
+
+      if (list) list.innerHTML = "";
+      if (status) status.textContent = "Loading your orders...";
+
+      try {
+        const snapshot = await window.veloraDb
+          .collection("orders")
+          .where("customerUid", "==", user.uid)
+          .get();
+
+        if (
+          version !== customerOrdersRequestVersion ||
+          !window.veloraAuth.currentUser ||
+          window.veloraAuth.currentUser.uid !== user.uid
+        ) return;
+
+        const orders = snapshot.docs
+          .map(function(doc) {
+            return { id: doc.id, data: doc.data() || {} };
+          })
+          .filter(function(order) {
+            return order.data.customerUid === user.uid;
+          })
+          .sort(function(a, b) {
+            return customerOrderTimestamp(b.data) - customerOrderTimestamp(a.data);
+          });
+
+        if (!orders.length) {
+          if (status) status.textContent = "You haven't placed any orders yet.";
+          if (list) list.innerHTML = "";
+          return;
+        }
+
+        if (status) status.textContent = orders.length + " order(s) found.";
+
+        if (list) {
+          list.innerHTML = orders.map(function(order) {
+            const data = order.data;
+            const orderId = escapeCustomerOrderText(data.orderId || order.id);
+            const orderStatus = escapeCustomerOrderText(data.orderStatus || "Pending");
+            const paymentStatus = escapeCustomerOrderText(data.paymentStatus || "Pending");
+            const courier = escapeCustomerOrderText(data.courierName || "Not assigned yet");
+            const tracking = escapeCustomerOrderText(data.trackingNumber || "Not available yet");
+            const notes = escapeCustomerOrderText(data.deliveryNotes || "");
+            const date = escapeCustomerOrderText(customerOrderDate(data));
+
+            const items = Array.isArray(data.items)
+              ? data.items.map(function(item) {
+                  item = item && typeof item === "object" ? item : {};
+                  const name = escapeCustomerOrderText(item.name || "Item");
+                  const size = escapeCustomerOrderText(item.size || "");
+                  const qty = escapeCustomerOrderText(item.qty || 1);
+                  return "<li>" + name +
+                    (size ? " (" + size + ")" : "") +
+                    " × " + qty + "</li>";
+                }).join("")
+              : "";
+
+            return `
+              <div style="border:1px solid #e5e5e5;border-radius:11px;padding:13px;margin-top:12px;">
+                <div style="font-size:12px;color:#777;">ORDER ID</div>
+                <div style="font-weight:800;font-size:13px;margin:3px 0 8px;">${orderId}</div>
+                <div style="font-size:12px;color:#777;">${date}</div>
+                <div style="margin-top:10px;font-size:13px;">
+                  <div><strong>Order Status:</strong> ${orderStatus}</div>
+                  <div style="margin-top:4px;"><strong>Payment:</strong> ${paymentStatus}</div>
+                  <div style="margin-top:4px;"><strong>Courier:</strong> ${courier}</div>
+                  <div style="margin-top:4px;"><strong>Tracking Number:</strong> ${tracking}</div>
+                  ${notes ? "<div style='margin-top:7px;'><strong>Delivery Notes:</strong> " + notes + "</div>" : ""}
+                </div>
+                ${items ? "<div style='border-top:1px solid #eee;margin-top:10px;padding-top:8px;font-size:12px;'><strong>Items</strong><ul style='padding-left:18px;margin-top:5px;'>" + items + "</ul></div>" : ""}
+              </div>
+            `;
+          }).join("");
+        }
+      } catch (error) {
+        if (version !== customerOrdersRequestVersion) return;
+
+        console.error("Customer order loading failed:", error);
+
+        if (status) {
+          status.textContent = "Unable to load orders. Please try Refresh again.";
+        }
+        if (list) list.innerHTML = "";
+      }
+    }
+
+    function refreshCustomerOrders() {
+      const user = window.veloraAuth.currentUser;
+
+      if (!user || user.uid === VELORA_ADMIN_UID) {
+        clearCustomerOrders("Please login with your customer account.");
+        return;
+      }
+
+      loadCustomerOrders(user);
+    }
+
     function updateCustomerProfile(user) {
       const signedOut = document.getElementById("customerSignedOut");
       const signedIn = document.getElementById("customerSignedIn");
@@ -2648,6 +2802,10 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
       const isCustomer = !!user && user.uid !== VELORA_ADMIN_UID;
       signedOut.style.display = isCustomer ? "none" : "block";
       signedIn.style.display = isCustomer ? "block" : "none";
+
+      const ordersPanel = document.getElementById("customerOrdersPanel");
+      if (ordersPanel) ordersPanel.style.display = isCustomer ? "block" : "none";
+      if (!isCustomer) clearCustomerOrders("Login with your customer account to view orders.");
 
       if (isCustomer) {
         document.getElementById("customerProfileName").innerText =
@@ -2737,6 +2895,7 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
     window.veloraAuth.onAuthStateChanged(function(user) {
       updateVeloraAdminMenu(user);
       updateCustomerProfile(user);
+      loadCustomerOrders(user);
 
       if (user && user.uid === VELORA_ADMIN_UID) {
         showVeloraAdmin(user);
