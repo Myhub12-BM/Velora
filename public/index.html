@@ -2659,6 +2659,60 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
       return timestamp ? new Date(timestamp).toLocaleString() : "Date unavailable";
     }
 
+
+    // VELORA_CUSTOMER_ORDER_TIMELINE_V1
+    function renderCustomerOrderTimeline(statusValue) {
+      const status = String(statusValue || "Pending").trim().toLowerCase();
+
+      if (status === "cancelled") {
+        return `
+          <div style="margin-top:13px;padding:11px;border-radius:9px;background:#fff1f1;color:#a32626;font-weight:700;">
+            ✕ Order Cancelled
+          </div>
+        `;
+      }
+
+      const steps = [
+        "Pending",
+        "Confirmed",
+        "Processing",
+        "Shipped",
+        "Delivered"
+      ];
+
+      const current = steps.findIndex(function(step) {
+        return step.toLowerCase() === status;
+      });
+
+      if (current === -1) {
+        return '<div style="margin-top:10px;font-size:12px;color:#777;">Order progress unavailable.</div>';
+      }
+
+      return `
+        <div style="margin-top:14px;padding:12px;border:1px solid #eee;border-radius:10px;">
+          <div style="font-size:13px;font-weight:800;margin-bottom:12px;">ORDER PROGRESS</div>
+          ${steps.map(function(step, index) {
+            const complete = index < current;
+            const active = index === current;
+            const color = complete || active ? "#b99a38" : "#c9c9c9";
+            const symbol = complete ? "✓" : (active ? "●" : String(index + 1));
+
+            return `
+              <div style="display:flex;align-items:stretch;gap:10px;min-height:34px;">
+                <div style="display:flex;flex-direction:column;align-items:center;width:20px;flex-shrink:0;">
+                  <div style="width:20px;height:20px;border-radius:50%;background:${complete || active ? color : "#f1f1f1"};color:${complete || active ? "#fff" : "#888"};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;">${symbol}</div>
+                  ${index < steps.length - 1 ? '<div style="width:2px;flex:1;min-height:13px;background:' + (index < current ? "#b99a38" : "#e5e5e5") + ';"></div>' : ""}
+                </div>
+                <div style="font-size:12px;padding-top:2px;padding-bottom:10px;color:${complete || active ? "#222" : "#999"};font-weight:${active ? "800" : (complete ? "600" : "400")};">
+                  ${step}${active ? ' <span style="color:#a1842c;">— Current</span>' : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
     function clearCustomerOrders(message) {
       customerOrdersRequestVersion++;
 
@@ -2743,6 +2797,7 @@ Grand Total: Rs ${total.toLocaleString()}.00`;
                 <div style="font-size:12px;color:#777;">${date}</div>
                 <div style="margin-top:10px;font-size:13px;">
                   <div><strong>Order Status:</strong> ${orderStatus}</div>
+                  ${renderCustomerOrderTimeline(data.orderStatus || "Pending")}
                   <div style="margin-top:4px;"><strong>Payment:</strong> ${paymentStatus}</div>
                   <div style="margin-top:4px;"><strong>Courier:</strong> ${courier}</div>
                   <div style="margin-top:4px;"><strong>Tracking Number:</strong> ${tracking}</div>
